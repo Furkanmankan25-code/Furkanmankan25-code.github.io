@@ -1,0 +1,3063 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClickRush</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080c14;
+  --surface: #0d1320;
+  --surface2: #111827;
+  --border: #1e2d42;
+  --border2: #2a3d52;
+  --text: #c8d8e8;
+  --dim: #4a6070;
+  --gold: #f0b429;
+  --gold2: #e07c00;
+  --blue: #3b82f6;
+  --green: #22c55e;
+  --red: #ef4444;
+  --diamond: #67e8f9;
+  --white: #f0f4f8;
+  /* Rarity colors */
+  --rarity-blue: #4a9eff;
+  --rarity-purple: #a855f7;
+  --rarity-red: #ef4444;
+  --rarity-yellow: #ffd700;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 15px;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Background grid */
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image:
+    linear-gradient(rgba(59,130,246,0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(59,130,246,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ===== HEADER ===== */
+.header {
+  position: relative; z-index: 10;
+  background: linear-gradient(180deg, #0a1020 0%, transparent 100%);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.logo {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 20px;
+  font-weight: 900;
+  color: var(--blue);
+  text-shadow: 0 0 20px rgba(59,130,246,0.6);
+  letter-spacing: 3px;
+  flex-shrink: 0;
+}
+.header-stats {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  flex: 1;
+}
+.stat-chip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 4px 10px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.stat-chip .icon { font-size: 14px; }
+.stat-chip .val { color: var(--white); }
+.stat-chip.gold .val { color: var(--gold); }
+.stat-chip.diamond .val { color: var(--diamond); }
+.stat-chip.xp .val { color: var(--green); }
+
+/* ===== TABS ===== */
+.tabs {
+  display: flex;
+  gap: 0;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  position: relative; z-index: 10;
+  overflow-x: auto;
+}
+.tab {
+  padding: 10px 18px;
+  cursor: pointer;
+  color: var(--dim);
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: 1px;
+  transition: all 0.2s;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tab:hover { color: var(--text); }
+.tab.active {
+  color: var(--blue);
+  border-bottom-color: var(--blue);
+  background: rgba(59,130,246,0.05);
+}
+.tab .badge {
+  background: var(--red);
+  color: #fff;
+  font-size: 10px;
+  border-radius: 8px;
+  padding: 1px 5px;
+  font-weight: 700;
+}
+
+/* ===== MAIN LAYOUT ===== */
+.main {
+  position: relative; z-index: 1;
+  padding: 14px;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+.page { display: none; }
+.page.active { display: block; }
+
+/* ===== CLICKER PAGE ===== */
+.clicker-layout {
+  display: grid;
+  grid-template-columns: 1fr 240px;
+  gap: 14px;
+}
+.clicker-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Level bar */
+.level-section {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 16px;
+}
+.level-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+.level-badge {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--gold);
+  background: rgba(240,180,41,0.1);
+  border: 1px solid rgba(240,180,41,0.3);
+  border-radius: 6px;
+  padding: 4px 10px;
+}
+.xp-text { color: var(--dim); font-size: 13px; }
+.xp-bar-bg {
+  width: 100%;
+  height: 8px;
+  background: var(--surface2);
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+.xp-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #22c55e, #86efac);
+  border-radius: 4px;
+  transition: width 0.3s ease;
+  box-shadow: 0 0 8px rgba(34,197,94,0.5);
+}
+
+/* Click button area */
+.click-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Active color aura */
+.color-aura {
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  cursor: pointer;
+  transition: transform 0.08s;
+  user-select: none;
+}
+.color-aura::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: var(--aura-color, transparent);
+  opacity: 0.25;
+  filter: blur(12px);
+  transition: background 0.5s;
+}
+.click-btn {
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  border: 3px solid var(--border2);
+  background: radial-gradient(circle at 35% 30%, var(--surface2), #050a12);
+  cursor: pointer;
+  font-size: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.08s, box-shadow 0.1s, border-color 0.3s;
+  box-shadow: 0 0 30px rgba(59,130,246,0.15), inset 0 0 30px rgba(0,0,0,0.5);
+  position: relative;
+  overflow: hidden;
+}
+.click-btn:active { transform: scale(0.93); }
+.click-btn.has-color {
+  border-color: var(--active-color, var(--border2));
+  box-shadow: 0 0 30px var(--active-glow, rgba(59,130,246,0.15)), inset 0 0 30px rgba(0,0,0,0.5);
+}
+.click-btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, rgba(255,255,255,0.06), transparent 60%);
+  pointer-events: none;
+}
+
+.click-stats {
+  display: flex;
+  gap: 16px;
+  font-size: 13px;
+  color: var(--dim);
+}
+.click-stats span { display: flex; align-items: center; gap: 4px; }
+.click-stats .hl { color: var(--text); font-weight: 600; }
+
+/* Active boosts display */
+.active-boosts {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  justify-content: center;
+  min-height: 28px;
+}
+.boost-chip {
+  background: rgba(34,197,94,0.1);
+  border: 1px solid rgba(34,197,94,0.3);
+  border-radius: 20px;
+  padding: 3px 10px;
+  font-size: 12px;
+  color: var(--green);
+  animation: boostPulse 2s infinite;
+}
+@keyframes boostPulse {
+  0%,100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+/* Floating text */
+.float-text {
+  position: fixed;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  pointer-events: none;
+  animation: floatUp 1s ease-out forwards;
+  z-index: 9999;
+  text-shadow: 0 2px 4px rgba(0,0,0,0.8);
+}
+@keyframes floatUp {
+  0% { opacity: 1; transform: translateY(0) scale(1); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-70px) scale(0.8); }
+}
+
+/* Right sidebar - active color */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ===== PANEL ===== */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+}
+.panel-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--dim);
+  letter-spacing: 2px;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border);
+  text-transform: uppercase;
+}
+
+/* Active color panel */
+.active-color-display {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+}
+.color-swatch {
+  width: 60px;
+  height: 60px;
+  border-radius: 10px;
+  background: var(--current-color, #1e2d42);
+  border: 2px solid var(--current-border, #1e2d42);
+  box-shadow: 0 0 20px var(--current-glow, transparent);
+  transition: all 0.5s;
+}
+.color-name {
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--text);
+  text-align: center;
+}
+.color-rarity {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+.color-bonus { font-size: 13px; color: var(--dim); text-align: center; line-height: 1.6; }
+
+/* Stats in sidebar */
+.stat-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.stat-row:last-child { border-bottom: none; }
+.stat-row .label { color: var(--dim); }
+.stat-row .value { font-weight: 700; color: var(--text); }
+
+/* ===== MARKET PAGE ===== */
+.market-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.market-tab {
+  padding: 7px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--dim);
+  font-weight: 600;
+  font-size: 13px;
+  transition: all 0.2s;
+}
+.market-tab:hover { border-color: var(--border2); color: var(--text); }
+.market-tab.active {
+  background: rgba(59,130,246,0.1);
+  border-color: var(--blue);
+  color: var(--blue);
+}
+
+.market-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+}
+.market-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  transition: border-color 0.2s, transform 0.1s;
+  cursor: pointer;
+}
+.market-item:hover { border-color: var(--border2); transform: translateY(-1px); }
+.market-item.can-afford { border-color: rgba(34,197,94,0.4); }
+.market-item.can-afford:hover { border-color: var(--green); }
+.market-item.cant-afford { opacity: 0.5; cursor: not-allowed; }
+.market-item-icon { font-size: 28px; margin-bottom: 6px; }
+.market-item-name { font-weight: 700; font-size: 15px; color: var(--white); margin-bottom: 3px; }
+.market-item-desc { font-size: 13px; color: var(--dim); margin-bottom: 8px; line-height: 1.4; }
+.market-item-cost {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-weight: 700;
+  font-size: 14px;
+}
+.cost-gold { color: var(--gold); }
+.cost-diamond { color: var(--diamond); }
+
+/* ===== COLORS MARKET ===== */
+.color-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  transition: all 0.2s;
+}
+.color-item-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.color-preview {
+  width: 44px; height: 44px;
+  border-radius: 8px;
+  flex-shrink: 0;
+  border: 2px solid transparent;
+}
+.color-item-name { font-weight: 700; font-size: 15px; color: var(--white); }
+.color-item-rarity {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  text-transform: uppercase;
+}
+.rarity-blue .color-item-rarity { background: rgba(74,158,255,0.15); color: var(--rarity-blue); }
+.rarity-purple .color-item-rarity { background: rgba(168,85,247,0.15); color: var(--rarity-purple); }
+.rarity-red .color-item-rarity { background: rgba(239,68,68,0.15); color: var(--rarity-red); }
+.rarity-yellow .color-item-rarity { background: rgba(255,215,0,0.15); color: var(--rarity-yellow); }
+
+.color-bonuses { font-size: 12px; color: var(--dim); margin-bottom: 10px; line-height: 1.6; }
+.color-bonuses .bonus-val { color: var(--green); font-weight: 600; }
+.color-costs { display: flex; gap: 8px; flex-wrap: wrap; }
+.buy-btn {
+  border: none;
+  border-radius: 6px;
+  padding: 6px 12px;
+  cursor: pointer;
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.buy-btn-gold { background: rgba(240,180,41,0.15); color: var(--gold); border: 1px solid rgba(240,180,41,0.3); }
+.buy-btn-gold:hover:not(:disabled) { background: rgba(240,180,41,0.25); }
+.buy-btn-diamond { background: rgba(103,232,249,0.15); color: var(--diamond); border: 1px solid rgba(103,232,249,0.3); }
+.buy-btn-diamond:hover:not(:disabled) { background: rgba(103,232,249,0.25); }
+.buy-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* ===== CASES OPENING OVERLAY - REDESIGNED ===== */
+.case-open-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(4,8,18,0.96);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 24px;
+  backdrop-filter: blur(8px);
+}
+.case-open-overlay.show { display: flex; }
+
+/* Decorative top/bottom lines */
+.case-open-overlay::before, .case-open-overlay::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  opacity: 0.4;
+}
+.case-open-overlay::before { top: 0; }
+.case-open-overlay::after { bottom: 0; }
+
+.open-title-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.open-main-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 6px;
+  text-transform: uppercase;
+}
+.open-sub-title {
+  font-size: 13px;
+  color: var(--dim);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+/* Roll track */
+.case-roll-track {
+  width: 660px;
+  max-width: 96vw;
+  overflow: hidden;
+  height: 130px;
+  border: 1px solid var(--border2);
+  border-radius: 12px;
+  position: relative;
+  background: linear-gradient(180deg, #0a0f1e, #070c18);
+  box-shadow: 0 0 40px rgba(0,0,0,0.6), inset 0 0 20px rgba(0,0,0,0.4);
+}
+/* Gradient fades on sides */
+.case-roll-track::before, .case-roll-track::after {
+  content: '';
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 120px;
+  z-index: 2;
+  pointer-events: none;
+}
+.case-roll-track::before { left: 0; background: linear-gradient(90deg, #070c18, transparent); }
+.case-roll-track::after { right: 0; background: linear-gradient(-90deg, #070c18, transparent); }
+
+/* Marker arrow */
+.case-roll-marker {
+  position: absolute;
+  top: -1px; bottom: -1px;
+  left: 50%; transform: translateX(-50%);
+  width: 3px;
+  background: var(--gold);
+  z-index: 3;
+  box-shadow: 0 0 14px var(--gold), 0 0 30px rgba(240,180,41,0.4);
+}
+.case-roll-marker::before, .case-roll-marker::after {
+  content: '';
+  position: absolute;
+  left: 50%; transform: translateX(-50%);
+  width: 0; height: 0;
+}
+.case-roll-marker::before {
+  top: -1px;
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-top: 9px solid var(--gold);
+}
+.case-roll-marker::after {
+  bottom: -1px;
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-bottom: 9px solid var(--gold);
+}
+
+.case-roll-items {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  gap: 5px;
+  padding: 8px;
+  transition: transform 0s;
+  will-change: transform;
+}
+.roll-item {
+  width: 108px;
+  height: 110px;
+  border-radius: 8px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+  border: 1px solid transparent;
+  padding: 6px;
+  position: relative;
+  overflow: hidden;
+}
+.roll-item::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: inherit;
+  opacity: 0.06;
+}
+.roll-item-color {
+  width: 48px; height: 48px;
+  border-radius: 8px;
+  flex-shrink: 0;
+  border: 2px solid transparent;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.4);
+}
+.roll-item-name {
+  font-size: 10px;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.2;
+}
+.roll-item-rarity {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  opacity: 0.9;
+  padding: 1px 5px;
+  border-radius: 3px;
+}
+
+/* Result panel */
+.case-result {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  animation: resultReveal 0.6s cubic-bezier(0.34,1.56,0.64,1);
+}
+.case-result.show { display: flex; }
+@keyframes resultReveal {
+  from { opacity: 0; transform: scale(0.6) translateY(20px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.result-glow-ring {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.result-glow-ring::before {
+  content: '';
+  position: absolute;
+  width: 180px; height: 180px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--result-glow-color, rgba(240,180,41,0.2)), transparent 70%);
+  animation: resultPulse 1.5s ease-in-out infinite;
+}
+@keyframes resultPulse {
+  0%,100% { transform: scale(1); opacity: 0.6; }
+  50% { transform: scale(1.15); opacity: 1; }
+}
+.result-color-preview {
+  width: 120px; height: 120px;
+  border-radius: 20px;
+  border: 3px solid transparent;
+  box-shadow: 0 0 50px rgba(0,0,0,0.6);
+  position: relative;
+  z-index: 1;
+}
+.result-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.result-name {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 22px;
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+.result-rarity {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 5px 18px;
+  border-radius: 20px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+.result-bonuses {
+  display: flex;
+  gap: 12px;
+  font-size: 13px;
+  color: var(--dim);
+}
+.result-bonus-val { color: var(--green); font-weight: 700; }
+.result-btns {
+  display: flex;
+  gap: 12px;
+  margin-top: 4px;
+}
+.result-btn {
+  padding: 12px 28px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 1px;
+  transition: all 0.2s;
+}
+.btn-keep {
+  background: linear-gradient(135deg, var(--blue), #1d4ed8);
+  color: #fff;
+  box-shadow: 0 4px 20px rgba(59,130,246,0.4);
+}
+.btn-keep:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(59,130,246,0.5); }
+.btn-sell {
+  background: rgba(240,180,41,0.15);
+  color: var(--gold);
+  border: 1px solid rgba(240,180,41,0.4);
+}
+.btn-sell:hover { background: rgba(240,180,41,0.25); }
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+/* ===== CASES PAGE ===== */
+.cases-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.case-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  text-align: center;
+  transition: border-color 0.2s;
+}
+.case-card:hover { border-color: var(--border2); }
+.case-icon { font-size: 60px; margin-bottom: 10px; display: block; }
+.case-name {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--white);
+  margin-bottom: 6px;
+}
+.case-desc { font-size: 13px; color: var(--dim); margin-bottom: 14px; line-height: 1.5; }
+.case-odds { margin-bottom: 14px; }
+.odd-row { display: flex; justify-content: space-between; padding: 3px 0; font-size: 13px; }
+.case-buy-btn {
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  transition: all 0.2s;
+}
+.case-buy-btn.gold-btn {
+  background: linear-gradient(135deg, rgba(240,180,41,0.2), rgba(224,124,0,0.2));
+  border: 1px solid rgba(240,180,41,0.4);
+  color: var(--gold);
+}
+.case-buy-btn.gold-btn:hover { background: linear-gradient(135deg, rgba(240,180,41,0.3), rgba(224,124,0,0.3)); }
+.case-buy-btn.diamond-btn {
+  background: linear-gradient(135deg, rgba(103,232,249,0.2), rgba(56,189,248,0.2));
+  border: 1px solid rgba(103,232,249,0.4);
+  color: var(--diamond);
+}
+.case-buy-btn.diamond-btn:hover { background: linear-gradient(135deg, rgba(103,232,249,0.3), rgba(56,189,248,0.3)); }
+
+/* Case opening animation */
+.case-open-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.85);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 20px;
+}
+.case-open-overlay.show { display: flex; }
+.case-roll-track {
+  width: 600px;
+  max-width: 95vw;
+  overflow: hidden;
+  height: 120px;
+  border: 2px solid var(--border2);
+  border-radius: 10px;
+  position: relative;
+  background: var(--surface);
+}
+.case-roll-track::before, .case-roll-track::after {
+  content: '';
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 80px;
+  z-index: 2;
+  pointer-events: none;
+}
+.case-roll-track::before { left: 0; background: linear-gradient(90deg, var(--surface), transparent); }
+.case-roll-track::after { right: 0; background: linear-gradient(-90deg, var(--surface), transparent); }
+.case-roll-marker {
+  position: absolute;
+  top: 0; bottom: 0;
+  left: 50%; transform: translateX(-50%);
+  width: 2px;
+  background: var(--gold);
+  z-index: 3;
+  box-shadow: 0 0 10px var(--gold);
+}
+.case-roll-items {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  gap: 6px;
+  padding: 10px;
+  transition: transform 0s;
+  will-change: transform;
+}
+.roll-item {
+  width: 100px;
+  height: 96px;
+  border-radius: 8px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  border: 2px solid transparent;
+  padding: 6px;
+}
+.roll-item-color { width: 36px; height: 36px; border-radius: 6px; flex-shrink: 0; }
+
+.case-result {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  animation: resultReveal 0.5s ease;
+}
+.case-result.show { display: flex; }
+@keyframes resultReveal {
+  from { opacity: 0; transform: scale(0.8); }
+  to { opacity: 1; transform: scale(1); }
+}
+.result-color-preview {
+  width: 100px; height: 100px;
+  border-radius: 16px;
+  border: 3px solid transparent;
+  box-shadow: 0 0 40px rgba(0,0,0,0.5);
+}
+.result-name {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+}
+.result-rarity { font-size: 14px; font-weight: 700; padding: 4px 14px; border-radius: 6px; }
+.result-btns { display: flex; gap: 10px; }
+.result-btn {
+  padding: 10px 20px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+}
+.btn-keep { background: var(--blue); color: #fff; }
+.btn-sell { background: rgba(240,180,41,0.2); color: var(--gold); border: 1px solid rgba(240,180,41,0.3); }
+
+/* ===== INVENTORY PAGE ===== */
+.inventory-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 8px;
+}
+.inv-item {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 8px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+}
+.inv-item:hover { border-color: var(--border2); transform: translateY(-2px); }
+.inv-item.equipped {
+  border-color: var(--blue);
+  background: rgba(59,130,246,0.08);
+  box-shadow: 0 0 12px rgba(59,130,246,0.2);
+}
+.inv-item.equipped::before {
+  content: '✓ KUŞANILDI';
+  position: absolute;
+  top: -8px; left: 50%; transform: translateX(-50%);
+  background: var(--blue);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+.inv-color-preview {
+  width: 60px; height: 60px;
+  border-radius: 8px;
+  margin: 0 auto 6px;
+  border: 2px solid transparent;
+}
+.inv-item-name { font-size: 12px; font-weight: 700; color: var(--white); margin-bottom: 4px; }
+.inv-rarity-bar {
+  height: 3px;
+  border-radius: 2px;
+  margin-bottom: 6px;
+}
+.inv-actions { display: flex; gap: 4px; justify-content: center; }
+.inv-btn {
+  padding: 3px 8px;
+  border-radius: 4px;
+  border: none;
+  cursor: pointer;
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 700;
+  font-size: 11px;
+}
+.inv-equip { background: rgba(59,130,246,0.2); color: var(--blue); border: 1px solid rgba(59,130,246,0.3); }
+.inv-sell { background: rgba(240,180,41,0.15); color: var(--gold); border: 1px solid rgba(240,180,41,0.3); }
+.inv-nosell { background: transparent; color: var(--dim); border: 1px solid var(--border); cursor: default; font-size: 10px; }
+.inv-open { background: rgba(168,85,247,0.2); color: var(--rarity-purple); border: 1px solid rgba(168,85,247,0.3); }
+
+.inv-case-icon { font-size: 40px; margin-bottom: 6px; }
+.inv-case-name { font-size: 12px; font-weight: 700; color: var(--white); margin-bottom: 6px; }
+.inv-count {
+  position: absolute;
+  top: 6px; right: 8px;
+  background: var(--blue);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+/* ===== ACHIEVEMENTS PAGE ===== */
+.achievements-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+}
+.achievement {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  transition: all 0.3s;
+}
+.achievement.unlocked {
+  border-color: rgba(240,180,41,0.4);
+  background: rgba(240,180,41,0.03);
+}
+.achievement.locked { opacity: 0.45; }
+.ach-icon {
+  font-size: 32px;
+  flex-shrink: 0;
+  filter: grayscale(1);
+  transition: filter 0.3s;
+}
+.achievement.unlocked .ach-icon { filter: grayscale(0); }
+.ach-info { flex: 1; }
+.ach-name { font-weight: 700; font-size: 15px; color: var(--white); margin-bottom: 3px; }
+.ach-desc { font-size: 12px; color: var(--dim); margin-bottom: 6px; }
+.ach-reward { font-size: 12px; color: var(--gold); }
+.ach-progress { margin-top: 6px; }
+.ach-prog-bar {
+  height: 4px;
+  background: var(--surface2);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-bottom: 3px;
+}
+.ach-prog-fill {
+  height: 100%;
+  background: var(--gold);
+  border-radius: 2px;
+  transition: width 0.5s;
+}
+.ach-prog-text { font-size: 11px; color: var(--dim); }
+
+/* ===== NOTIFICATION ===== */
+.notification {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 16px;
+  max-width: 280px;
+  z-index: 9999;
+  transform: translateX(320px);
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.notification.show { transform: translateX(0); }
+.notification.success { border-color: rgba(34,197,94,0.4); }
+.notification.achievement { border-color: rgba(240,180,41,0.5); }
+.notification.diamond { border-color: rgba(103,232,249,0.4); }
+.notif-icon { font-size: 22px; flex-shrink: 0; }
+.notif-text { flex: 1; font-size: 13px; line-height: 1.4; }
+.notif-title { font-weight: 700; color: var(--white); }
+.notif-sub { color: var(--dim); font-size: 12px; }
+
+/* ===== SCROLLBAR ===== */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 700px) {
+  .clicker-layout { grid-template-columns: 1fr; }
+  .cases-layout { grid-template-columns: 1fr; }
+  .click-btn { width: 130px; height: 130px; font-size: 52px; }
+  .color-aura { width: 150px; height: 150px; }
+}
+
+/* Tooltips */
+[title] { cursor: help; }
+
+/* Empty state */
+.empty-state {
+  text-align: center;
+  color: var(--dim);
+  padding: 40px 20px;
+  font-size: 14px;
+}
+.empty-state .icon { font-size: 48px; display: block; margin-bottom: 10px; }
+
+/* Section headers */
+.section-header {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--dim);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin: 16px 0 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border);
+}
+.section-header:first-child { margin-top: 0; }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo">CLICKRUSH</div>
+  <div class="header-stats">
+    <div class="stat-chip gold">
+      <span class="icon">💰</span>
+      <span>Para:</span>
+      <span class="val" id="hdr-gold">0</span>
+    </div>
+    <div class="stat-chip diamond">
+      <span class="icon">💎</span>
+      <span>Elmas:</span>
+      <span class="val" id="hdr-diamond">0</span>
+    </div>
+    <div class="stat-chip xp">
+      <span class="icon">⚡</span>
+      <span>XP:</span>
+      <span class="val" id="hdr-xp">0</span>
+    </div>
+    <div class="stat-chip">
+      <span class="icon">🖱️</span>
+      <span>Toplam:</span>
+      <span class="val" id="hdr-clicks">0</span>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+    <div id="save-indicator" style="font-size:12px;color:var(--dim);display:flex;align-items:center;gap:4px">
+      <span id="save-dot" style="width:7px;height:7px;border-radius:50%;background:var(--dim);display:inline-block"></span>
+      <span id="save-text">Kaydediliyor...</span>
+    </div>
+    <button onclick="manualSave()" style="background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.3);color:var(--green);border-radius:6px;padding:4px 10px;cursor:pointer;font-family:Rajdhani;font-weight:700;font-size:13px">💾 Kaydet</button>
+    <button onclick="confirmReset()" style="background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);color:var(--red);border-radius:6px;padding:4px 10px;cursor:pointer;font-family:Rajdhani;font-weight:700;font-size:13px">🗑️ Sıfırla</button>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('clicker')">🖱️ Tıkla</div>
+  <div class="tab" onclick="switchTab('market')">🛒 Market</div>
+  <div class="tab" onclick="switchTab('colors')">🎨 Renkler</div>
+  <div class="tab" onclick="switchTab('cases')">📦 Kutular</div>
+  <div class="tab" onclick="switchTab('inventory')">🎒 Envanter</div>
+  <div class="tab" onclick="switchTab('achievements')" id="ach-tab">🏆 Başarımlar <span class="badge" id="ach-badge" style="display:none">!</span></div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- CLICKER PAGE -->
+  <div class="page active" id="page-clicker">
+    <div class="clicker-layout">
+      <div class="clicker-center">
+        <div class="level-section">
+          <div class="level-row">
+            <div class="level-badge" id="level-badge">SEVİYE 1</div>
+            <div class="xp-text" id="xp-text">0 / 1,000 XP</div>
+          </div>
+          <div class="xp-bar-bg"><div class="xp-bar-fill" id="xp-bar" style="width:0%"></div></div>
+        </div>
+
+        <div class="active-boosts" id="boost-display"></div>
+
+        <div class="click-area">
+          <div class="color-aura" id="color-aura">
+            <div class="click-btn" id="click-btn" onclick="handleClick(event)">
+              <span id="click-emoji">⚡</span>
+            </div>
+          </div>
+          <div class="click-stats">
+            <span>💰 <span class="hl" id="cs-gold">+1</span>/tık</span>
+            <span>⚡ <span class="hl" id="cs-xp">+1</span>/tık</span>
+            <span>💎 <span class="hl" id="cs-diamond-chance">%1</span></span>
+          </div>
+        </div>
+
+        <!-- Streak system -->
+        <div class="panel" style="width:100%">
+          <div class="panel-title">🔥 Tıklama Serisi</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+            <div>
+              <div style="font-size:22px;font-weight:700;color:var(--gold)" id="streak-val">0</div>
+              <div style="color:var(--dim);font-size:12px">Mevcut seri (<span id="streak-mult">x1</span> bonus)</div>
+            </div>
+            <div style="font-size:12px;color:var(--dim);line-height:1.8">
+              <div>3s içinde tıkla = seri oluştur</div>
+              <div>Seri kırılırsa bonus sıfırlanır</div>
+              <div style="color:var(--gold)">Seri > 50 = 💰x2 bonus</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sidebar -->
+      <div class="sidebar">
+        <div class="panel">
+          <div class="panel-title">🎨 Aktif Renk</div>
+          <div class="active-color-display">
+            <div class="color-swatch" id="active-swatch"></div>
+            <div class="color-name" id="active-color-name">Yok</div>
+            <div class="color-rarity" id="active-rarity-badge" style="display:none"></div>
+            <div class="color-bonus" id="active-color-bonus">Renk kuşanarak bonus kazan!</div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-title">📊 İstatistikler</div>
+          <div class="stat-row"><span class="label">Seviye</span><span class="value" id="stat-level">1</span></div>
+          <div class="stat-row"><span class="label">Toplam Para</span><span class="value" id="stat-total-gold">0</span></div>
+          <div class="stat-row"><span class="label">Toplam XP</span><span class="value" id="stat-total-xp">0</span></div>
+          <div class="stat-row"><span class="label">Toplam Elmas</span><span class="value" id="stat-total-diamond">0</span></div>
+          <div class="stat-row"><span class="label">Elmas Şansı</span><span class="value" id="stat-diamond-chance">%1</span></div>
+          <div class="stat-row"><span class="label">Tıklama/Para</span><span class="value" id="stat-gold-click">1</span></div>
+          <div class="stat-row"><span class="label">Tıklama/XP</span><span class="value" id="stat-xp-click">1</span></div>
+          <div class="stat-row"><span class="label">Açılan Kutu</span><span class="value" id="stat-cases-opened">0</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MARKET PAGE -->
+  <div class="page" id="page-market">
+    <div class="market-tabs">
+      <div class="market-tab active" onclick="switchMarketTab('boosts')">⚡ Geçici Boostlar</div>
+      <div class="market-tab" onclick="switchMarketTab('permanent')">🔒 Kalıcı Geliştirmeler</div>
+      <div class="market-tab" onclick="switchMarketTab('diamond-shop')">💎 Elmas Dükkanı</div>
+    </div>
+    <div id="market-content"></div>
+  </div>
+
+  <!-- COLORS PAGE -->
+  <div class="page" id="page-colors">
+    <div id="colors-content"></div>
+  </div>
+
+  <!-- CASES PAGE -->
+  <div class="page" id="page-cases">
+    <div class="cases-layout">
+      <!-- Box -->
+      <div class="case-card">
+        <span class="case-icon">📦</span>
+        <div class="case-name">STANDART KUTU</div>
+        <div class="case-desc">Yaygın ve Nadir renkleri içerir. Başlamak için ideal!</div>
+        <div class="case-odds">
+          <div class="odd-row"><span style="color:var(--rarity-blue)">■ Yaygın</span><span>75%</span></div>
+          <div class="odd-row"><span style="color:var(--rarity-purple)">■ Nadir</span><span>25%</span></div>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:10px">
+          <input type="number" id="box-qty" value="1" min="1" max="100" style="flex:1;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:6px;font-family:Rajdhani;font-size:14px;text-align:center">
+          <button class="case-buy-btn gold-btn" style="flex:2;margin:0" onclick="buyCase('box')">💰 2,000 Satın Al</button>
+        </div>
+        <button class="case-buy-btn gold-btn" style="opacity:0.7;font-size:13px" onclick="openFromInventory('box')">🎒 Envanterden Aç</button>
+      </div>
+      <!-- Case -->
+      <div class="case-card" style="border-color:rgba(103,232,249,0.2)">
+        <span class="case-icon">🗝️</span>
+        <div class="case-name" style="color:var(--diamond)">PREMIUM KASA</div>
+        <div class="case-desc">Tüm nadirlikleri içerir! Destansı ve Efsanevi renkler yalnızca kasalarda!</div>
+        <div class="case-odds">
+          <div class="odd-row"><span style="color:var(--rarity-blue)">■ Yaygın</span><span>50%</span></div>
+          <div class="odd-row"><span style="color:var(--rarity-purple)">■ Nadir</span><span>30%</span></div>
+          <div class="odd-row"><span style="color:var(--rarity-red)">■ Destansı</span><span>15%</span></div>
+          <div class="odd-row"><span style="color:var(--rarity-yellow)">■ Efsanevi ✨</span><span>5%</span></div>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:10px">
+          <input type="number" id="crate-qty" value="1" min="1" max="100" style="flex:1;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:6px;padding:6px;font-family:Rajdhani;font-size:14px;text-align:center">
+          <button class="case-buy-btn diamond-btn" style="flex:2;margin:0" onclick="buyCase('crate')">💎 20 Satın Al</button>
+        </div>
+        <button class="case-buy-btn diamond-btn" style="opacity:0.7;font-size:13px" onclick="openFromInventory('crate')">🎒 Envanterden Aç</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INVENTORY PAGE -->
+  <div class="page" id="page-inventory">
+    <div class="section-header">🎨 Renklerim</div>
+    <div class="inventory-grid" id="inv-colors"></div>
+    <div class="section-header" style="margin-top:20px">📦 Kutular & Kasalar</div>
+    <div class="inventory-grid" id="inv-cases"></div>
+  </div>
+
+  <!-- ACHIEVEMENTS PAGE -->
+  <div class="page" id="page-achievements">
+    <div class="achievements-grid" id="ach-grid"></div>
+  </div>
+</div>
+
+<!-- CASE OPENING OVERLAY -->
+<div class="case-open-overlay" id="case-overlay">
+  <div class="open-title-wrap">
+    <div class="open-main-title" id="open-title">KUTU AÇILIYOR</div>
+    <div class="open-sub-title" id="open-subtitle">Nadir bir renk seni bekliyor...</div>
+  </div>
+
+  <div class="case-roll-track" id="roll-track">
+    <div class="case-roll-marker"></div>
+    <div class="case-roll-items" id="roll-items"></div>
+  </div>
+
+  <div class="case-result" id="case-result">
+    <div class="result-glow-ring" id="result-glow-ring">
+      <div class="result-color-preview" id="result-preview"></div>
+    </div>
+    <div class="result-info">
+      <div class="result-name" id="result-name"></div>
+      <div class="result-rarity" id="result-rarity-badge"></div>
+      <div class="result-bonuses" id="result-bonuses"></div>
+    </div>
+    <div class="result-btns">
+      <button class="result-btn btn-keep" onclick="keepResult()">🎒 Envantere Ekle</button>
+      <button class="result-btn btn-sell" id="result-sell-btn" onclick="sellResult()">💰 Sat</button>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIFICATION -->
+<div class="notification" id="notification">
+  <div class="notif-icon" id="notif-icon">✅</div>
+  <div class="notif-text">
+    <div class="notif-title" id="notif-title"></div>
+    <div class="notif-sub" id="notif-sub"></div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// GAME STATE
+// ============================================================
+const G = {
+  gold: 0, totalGold: 0,
+  diamond: 0, totalDiamond: 0,
+  xp: 0, totalXp: 0,
+  level: 1,
+  clicks: 0,
+  streak: 0, lastClickTime: 0, streakTimer: null,
+  casesOpened: 0,
+  activeColor: null,
+  inventory: { colors: [], boxes: 0, crates: 0 },
+  boosts: [],
+  permanentUpgrades: {},
+  achievements: {},
+  achievementsPending: {},
+  pendingAchievements: 0,
+  pendingResult: null,
+  openingType: null,
+};
+
+// ============================================================
+// LEVEL SYSTEM
+// ============================================================
+function xpForLevel(lvl) {
+  // Level 1->2 = 1000, 2->3 = 2000, ...
+  return lvl * 1000;
+}
+function getTotalXpForLevel(lvl) {
+  let total = 0;
+  for (let i = 1; i < lvl; i++) total += xpForLevel(i);
+  return total;
+}
+function checkLevelUp() {
+  let leveled = false;
+  while (G.xp >= getTotalXpForLevel(G.level + 1)) {
+    G.level++;
+    leveled = true;
+    notify('⬆️', 'SEVİYE ATLADI!', `Seviye ${G.level} oldun! Bonus kazandın!`, 'success');
+    // Level up reward
+    const reward = G.level * 50;
+    G.gold += reward;
+    G.totalGold += reward;
+    spawnFloat(`+${reward} 💰 Level Bonus!`, window.innerWidth/2, window.innerHeight/2, '#f0b429');
+  }
+  return leveled;
+}
+
+// ============================================================
+// CLICK STATS
+// ============================================================
+function getGoldPerClick() {
+  let base = 1 + G.level * 0.5;
+  if (G.permanentUpgrades['click-power'])    base += G.permanentUpgrades['click-power'] * 2;
+  if (G.permanentUpgrades['diamond-goldmine']) base += G.permanentUpgrades['diamond-goldmine'] * 10;
+  if (G.permanentUpgrades['gold-multi'])     base *= (1 + G.permanentUpgrades['gold-multi'] * 0.25);
+  if (G.permanentUpgrades['diamond-gold2'])  base *= (1 + G.permanentUpgrades['diamond-gold2'] * 0.10);
+  if (G.permanentUpgrades['prestige'])       base *= (1 + G.permanentUpgrades['prestige'] * 0.05);
+  if (G.activeColor) base *= (1 + (G.activeColor.goldBonus || 0));
+  // Boosts
+  if (hasBoost('goldx5')) base *= 5;
+  else if (hasBoost('gold3x')) base *= 3;
+  else if (hasBoost('gold2x')) base *= 2;
+  // Streak
+  const streakPow = 1 + (G.permanentUpgrades['streak-power'] || 0) * 0.1;
+  if (G.streak >= 50) base *= (2 * streakPow);
+  else if (G.streak >= 25) base *= (1.5 * streakPow);
+  else if (G.streak >= 10) base *= (1.2 * streakPow);
+  // Crit
+  const critChance = ((G.permanentUpgrades['crit-chance'] || 0) * 2) + ((G.permanentUpgrades['lucky'] || 0));
+  if (Math.random() * 100 < critChance) base *= 5;
+  return Math.floor(base);
+}
+function getXpPerClick() {
+  let base = 1 + G.level * 0.3;
+  if (G.permanentUpgrades['xp-multi'])   base *= (1 + G.permanentUpgrades['xp-multi'] * 0.3);
+  if (G.permanentUpgrades['diamond-xp']) base += G.permanentUpgrades['diamond-xp'] * 5;
+  if (G.permanentUpgrades['diamond-xp2'])base *= (1 + G.permanentUpgrades['diamond-xp2'] * 0.10);
+  if (G.permanentUpgrades['prestige'])   base *= (1 + G.permanentUpgrades['prestige'] * 0.05);
+  if (G.activeColor) base *= (1 + (G.activeColor.xpBonus || 0));
+  if (hasBoost('xpx5')) base *= 5;
+  else if (hasBoost('xp3x')) base *= 3;
+  else if (hasBoost('xp2x')) base *= 2;
+  const streakPow = 1 + (G.permanentUpgrades['streak-power'] || 0) * 0.1;
+  if (G.streak >= 50) base *= (1.5 * streakPow);
+  else if (G.streak >= 10) base *= (1.2 * streakPow);
+  // XP crit
+  const xpCritChance = ((G.permanentUpgrades['xp-crit'] || 0) * 2) + ((G.permanentUpgrades['lucky'] || 0));
+  if (Math.random() * 100 < xpCritChance) base *= 5;
+  return Math.floor(Math.max(1, base));
+}
+function getDiamondChance() {
+  let chance = 1;
+  chance += G.level * 0.1;
+  if (G.permanentUpgrades['diamond-chance']) chance += G.permanentUpgrades['diamond-chance'] * 0.5;
+  if (G.permanentUpgrades['diamond-eye'])    chance += G.permanentUpgrades['diamond-eye'] * 1;
+  if (G.permanentUpgrades['lucky'])          chance += G.permanentUpgrades['lucky'] * 1;
+  if (G.permanentUpgrades['prestige'])       chance *= (1 + G.permanentUpgrades['prestige'] * 0.05);
+  if (G.activeColor) chance += (G.activeColor.diamondBonus || 0);
+  if (hasBoost('diamond2x')) chance *= 2;
+  chance = Math.min(chance, 35);
+  return +chance.toFixed(2);
+}
+// Auto-click ticker
+// auto-click kaldırıldı
+function hasBoost(id) {
+  return G.boosts.some(b => b.id === id && b.until > Date.now());
+}
+function addBoost(id, durationMs) {
+  G.boosts = G.boosts.filter(b => b.id !== id);
+  G.boosts.push({ id, until: Date.now() + durationMs });
+}
+function getStreakMult() {
+  if (G.streak >= 50) return 'x2';
+  if (G.streak >= 25) return 'x1.5';
+  if (G.streak >= 10) return 'x1.2';
+  return 'x1';
+}
+
+// ============================================================
+// CLICK HANDLER
+// ============================================================
+function handleClick(e) {
+  G.clicks++;
+  const now = Date.now();
+
+  // Streak
+  if (now - G.lastClickTime < 3000) {
+    G.streak++;
+  } else {
+    G.streak = 1;
+  }
+  G.lastClickTime = now;
+
+  const gold = getGoldPerClick();
+  const xp = getXpPerClick();
+  const dc = getDiamondChance();
+
+  G.gold += gold;
+  G.totalGold += gold;
+  G.xp += xp;
+  G.totalXp += xp;
+
+  // Diamond roll
+  const roll = Math.random() * 100;
+  if (roll < dc) {
+    G.diamond++;
+    G.totalDiamond++;
+    spawnFloat(`+1 💎`, e.clientX, e.clientY - 20, '#67e8f9');
+    notify('💎', 'Elmas Kazandın!', `Toplam: ${G.diamond} elmas`, 'diamond');
+  }
+
+  spawnFloat(`+${gold}💰`, e.clientX - 30, e.clientY - 10, '#f0b429');
+  spawnFloat(`+${xp}⚡`, e.clientX + 10, e.clientY - 25, '#22c55e');
+
+  // Shake
+  const btn = document.getElementById('click-btn');
+  btn.style.transform = 'scale(0.92)';
+  setTimeout(() => btn.style.transform = '', 80);
+
+  checkLevelUp();
+  checkAchievements();
+  scheduleSave();
+  updateUI();
+}
+
+// Streak decay
+setInterval(() => {
+  if (Date.now() - G.lastClickTime > 3000 && G.streak > 0) {
+    G.streak = 0;
+    updateUI();
+  }
+}, 500);
+
+// ============================================================
+// FLOAT TEXT
+// ============================================================
+function spawnFloat(text, x, y, color) {
+  const el = document.createElement('div');
+  el.className = 'float-text';
+  el.textContent = text;
+  el.style.color = color;
+  el.style.left = (x + (Math.random()-0.5)*30) + 'px';
+  el.style.top = y + 'px';
+  document.body.appendChild(el);
+  el.addEventListener('animationend', () => el.remove());
+}
+
+// ============================================================
+// COLORS DATA
+// ============================================================
+const COLORS = [
+  // BLUE rarity (common known colors) — prices x2
+  { id:'c-red',    name:'Kırmızı',  rarity:'blue',   css:'#ef4444', glow:'rgba(239,68,68,0.5)',   goldBonus:0.05, xpBonus:0.03, diamondBonus:0,   goldPrice:1000, diamondPrice:0 },
+  { id:'c-blue2',  name:'Mavi',     rarity:'blue',   css:'#3b82f6', glow:'rgba(59,130,246,0.5)',  goldBonus:0.05, xpBonus:0.05, diamondBonus:0,   goldPrice:1000, diamondPrice:0 },
+  { id:'c-green2', name:'Yeşil',    rarity:'blue',   css:'#22c55e', glow:'rgba(34,197,94,0.5)',   goldBonus:0.07, xpBonus:0.03, diamondBonus:0,   goldPrice:1200, diamondPrice:0 },
+  { id:'c-yellow2',name:'Sarı',     rarity:'blue',   css:'#eab308', glow:'rgba(234,179,8,0.5)',   goldBonus:0.08, xpBonus:0.02, diamondBonus:0,   goldPrice:1200, diamondPrice:0 },
+  { id:'c-purple2',name:'Mor',      rarity:'blue',   css:'#a855f7', glow:'rgba(168,85,247,0.5)',  goldBonus:0.04, xpBonus:0.08, diamondBonus:0,   goldPrice:1400, diamondPrice:0 },
+  { id:'c-orange', name:'Turuncu',  rarity:'blue',   css:'#f97316', glow:'rgba(249,115,22,0.5)',  goldBonus:0.06, xpBonus:0.06, diamondBonus:0,   goldPrice:1400, diamondPrice:0 },
+  // PURPLE rarity (specific/uncommon) — prices x2
+  { id:'c-teal',   name:'Camgöbeği',rarity:'purple', css:'#14b8a6', glow:'rgba(20,184,166,0.6)',  goldBonus:0.12, xpBonus:0.12, diamondBonus:0.1, goldPrice:6000, diamondPrice:6 },
+  { id:'c-maroon', name:'Bordo',    rarity:'purple', css:'#9f1239', glow:'rgba(159,18,57,0.6)',   goldBonus:0.15, xpBonus:0.10, diamondBonus:0.1, goldPrice:7000, diamondPrice:8 },
+  { id:'c-indigo', name:'İndigo',   rarity:'purple', css:'#6366f1', glow:'rgba(99,102,241,0.6)',  goldBonus:0.10, xpBonus:0.15, diamondBonus:0.15,goldPrice:6000, diamondPrice:6 },
+  { id:'c-cobalt', name:'Kobalt',   rarity:'purple', css:'#1d4ed8', glow:'rgba(29,78,216,0.6)',   goldBonus:0.13, xpBonus:0.13, diamondBonus:0.1, goldPrice:6400, diamondPrice:6 },
+  { id:'c-crimson',name:'Kızıl',    rarity:'purple', css:'#dc2626', glow:'rgba(220,38,38,0.6)',   goldBonus:0.14, xpBonus:0.11, diamondBonus:0.1, goldPrice:7000, diamondPrice:8 },
+  { id:'c-sage',   name:'Adaçayı',  rarity:'purple', css:'#84cc16', glow:'rgba(132,204,22,0.6)',  goldBonus:0.11, xpBonus:0.14, diamondBonus:0.15,goldPrice:6000, diamondPrice:6 },
+  // RED rarity (gradients) — prices x2
+  { id:'c-fire',   name:'Ateş',         rarity:'red', css:'linear-gradient(135deg,#ef4444,#f97316,#eab308)', glow:'rgba(249,115,22,0.7)',  goldBonus:0.30, xpBonus:0.25, diamondBonus:2,   goldPrice:0, diamondPrice:40 },
+  { id:'c-ocean',  name:'Okyanus',       rarity:'red', css:'linear-gradient(135deg,#0ea5e9,#06b6d4,#3b82f6)', glow:'rgba(14,165,233,0.7)',  goldBonus:0.25, xpBonus:0.30, diamondBonus:2,   goldPrice:0, diamondPrice:44 },
+  { id:'c-toxic',  name:'Toksik',        rarity:'red', css:'linear-gradient(135deg,#22c55e,#84cc16,#eab308)', glow:'rgba(34,197,94,0.7)',   goldBonus:0.28, xpBonus:0.28, diamondBonus:2.5, goldPrice:0, diamondPrice:50 },
+  { id:'c-dusk',   name:'Alacakaranlık', rarity:'red', css:'linear-gradient(135deg,#a855f7,#ec4899,#ef4444)', glow:'rgba(168,85,247,0.7)',  goldBonus:0.25, xpBonus:0.35, diamondBonus:2.5, goldPrice:0, diamondPrice:48 },
+  { id:'c-aurora', name:'Aurora',        rarity:'red', css:'linear-gradient(135deg,#10b981,#3b82f6,#a855f7)', glow:'rgba(16,185,129,0.7)',  goldBonus:0.32, xpBonus:0.30, diamondBonus:3,   goldPrice:0, diamondPrice:56 },
+  // YELLOW rarity — cases only, no sell
+  { id:'c-rainbow', name:'Gökkuşağı',     rarity:'yellow', css:'linear-gradient(135deg,#ef4444,#f97316,#eab308,#22c55e,#3b82f6,#a855f7)', glow:'rgba(234,179,8,0.9)',  goldBonus:1.00, xpBonus:1.00, diamondBonus:10, goldPrice:0, diamondPrice:0, casesOnly:true },
+  { id:'c-cosmic',  name:'Kozmik',         rarity:'yellow', css:'linear-gradient(135deg,#0f0c29,#302b63,#24243e,#a855f7,#67e8f9)', glow:'rgba(103,232,249,0.9)', goldBonus:0.70, xpBonus:0.65, diamondBonus:4,  goldPrice:0, diamondPrice:0, casesOnly:true },
+  { id:'c-stardust',name:'Yıldız Tozu',    rarity:'yellow', css:'linear-gradient(135deg,#ffd700,#fff,#ffd700,#f0b429,#fff)', glow:'rgba(255,215,0,1)',      goldBonus:0.80, xpBonus:0.70, diamondBonus:4.5,goldPrice:0, diamondPrice:0, casesOnly:true },
+  { id:'c-void',    name:'Karanlık Boşluk',rarity:'yellow', css:'linear-gradient(135deg,#000,#1a1a2e,#16213e,#0f3460,#533483)', glow:'rgba(83,52,131,1)',      goldBonus:0.65, xpBonus:0.80, diamondBonus:5,  goldPrice:0, diamondPrice:0, casesOnly:true },
+];
+
+function getRarityLabel(r) {
+  const map = { blue:'Yaygın', purple:'Nadir', red:'Destansı', yellow:'Efsanevi' };
+  return map[r] || r;
+}
+function getRarityColor(r) {
+  const map = { blue:'var(--rarity-blue)', purple:'var(--rarity-purple)', red:'var(--rarity-red)', yellow:'var(--rarity-yellow)' };
+  return map[r] || '#fff';
+}
+function getColorCSS(color) {
+  return color.css.startsWith('linear') ? color.css : color.css;
+}
+
+// ============================================================
+// MARKET DATA
+// ============================================================
+const BOOSTS = [
+  { id:'gold2x',    name:'2x Para Boost',    icon:'💰',   desc:'5 dk boyunca 2 kat para kazan',     duration:5*60*1000,  costBase:800,  label:'5 dk • 2x Para' },
+  { id:'gold3x',    name:'3x Para Boost',    icon:'💰💰', desc:'5 dk boyunca 3 kat para kazan',     duration:5*60*1000,  costBase:3000, label:'5 dk • 3x Para' },
+  { id:'xp2x',      name:'2x XP Boost',      icon:'⚡',   desc:'5 dk boyunca 2 kat XP kazan',       duration:5*60*1000,  costBase:700,  label:'5 dk • 2x XP' },
+  { id:'xp3x',      name:'3x XP Boost',      icon:'⚡⚡', desc:'5 dk boyunca 3 kat XP kazan',       duration:5*60*1000,  costBase:2500, label:'5 dk • 3x XP' },
+  { id:'diamond2x', name:'2x Elmas Şansı',   icon:'💎',   desc:'10 dk boyunca elmas şansı 2 kat',   duration:10*60*1000, costBase:2000, label:'10 dk • 2x Elmas' },
+  { id:'goldx5',    name:'5x Para Fırtınası',icon:'🌪️',   desc:'3 dk boyunca 5 kat para kazan',     duration:3*60*1000,  costBase:12000,label:'3 dk • 5x Para' },
+  { id:'xpx5',      name:'5x XP Fırtınası',  icon:'🌀',   desc:'3 dk boyunca 5 kat XP kazan',       duration:3*60*1000,  costBase:10000,label:'3 dk • 5x XP' },
+];
+// Boost cost scales with player level
+function getBoostCost(boost) {
+  return Math.floor(boost.costBase * (1 + G.level * 0.1));
+}
+
+const PERMANENT_UPGRADES = [
+  { id:'click-power',    name:'Tıklama Gücü',    icon:'👊', desc:'Tıklama başına +2 para',        maxLevel:20, cost:(lvl) => 500  * Math.pow(2, lvl) },
+  { id:'xp-multi',       name:'XP Çarpanı',      icon:'📚', desc:'+%30 XP her seviyede',           maxLevel:15, cost:(lvl) => 800  * Math.pow(2, lvl) },
+  { id:'gold-multi',     name:'Para Çarpanı',     icon:'💰', desc:'+%25 para her seviyede',         maxLevel:15, cost:(lvl) => 1200 * Math.pow(2, lvl) },
+  { id:'diamond-chance', name:'Elmas Şansı',      icon:'💎', desc:'+%0.5 elmas düşme şansı',       maxLevel:25, cost:(lvl) => 600  * Math.pow(2, lvl) },
+  { id:'streak-power',   name:'Seri Ustası',      icon:'🔥', desc:'Seri bonuslarını güçlendir',    maxLevel:10, cost:(lvl) => 2000 * Math.pow(2, lvl) },
+
+  { id:'crit-chance',    name:'Kritik Vuruş',     icon:'💥', desc:'+%2 şans ile 5x para kazan',   maxLevel:15, cost:(lvl) => 3000 * Math.pow(2, lvl) },
+  { id:'xp-crit',        name:'XP Kritik',        icon:'⚡💥',desc:'+%2 şans ile 5x XP kazan',    maxLevel:15, cost:(lvl) => 2500 * Math.pow(2, lvl) },
+];
+
+const DIAMOND_ITEMS = [
+  { id:'di-goldmine',   name:'Altın Maden',      icon:'⛏️',  desc:'Kalıcı: +10 ekstra para/tık (üst üste alınabilir)', cost:50,  type:'perm',
+    effect:() => { G.permanentUpgrades['diamond-goldmine'] = (G.permanentUpgrades['diamond-goldmine']||0)+1; notify('⛏️','Altın Maden!',`+10 para/tık (x${G.permanentUpgrades['diamond-goldmine']})`, 'success'); } },
+  { id:'di-xpboost',    name:'Bilge Tılsım',     icon:'📿',  desc:'Kalıcı: +5 ekstra XP/tık (üst üste alınabilir)',    cost:40,  type:'perm',
+    effect:() => { G.permanentUpgrades['diamond-xp'] = (G.permanentUpgrades['diamond-xp']||0)+1; notify('📿','Bilge Tılsım!',`+5 XP/tık (x${G.permanentUpgrades['diamond-xp']})`, 'success'); } },
+  { id:'di-timewarp',   name:'Zaman Atlama',     icon:'⏱️',  desc:'1 saatlik otomatik kazanç (seviyene göre)',          cost:500, type:'once',
+    effect:() => { const g=getGoldPerClick()*3600; const x=getXpPerClick()*3600; G.gold+=g; G.totalGold+=g; G.xp+=x; G.totalXp+=x; notify('⏱️','Zaman Atlama!',`+${fmt(g)}💰 +${fmt(x)}⚡`,'success'); checkLevelUp(); updateUI(); } },
+  { id:'di-double-xp',  name:'Çift XP Tılsımı',  icon:'✨',  desc:'Kalıcı: XP kazanımın kalıcı olarak +%10 artar',     cost:75,  type:'perm',
+    effect:() => { G.permanentUpgrades['diamond-xp2'] = (G.permanentUpgrades['diamond-xp2']||0)+1; notify('✨','Çift XP Tılsımı!',`+%10 XP (x${G.permanentUpgrades['diamond-xp2']})`, 'success'); } },
+  { id:'di-gold-magnet', name:'Altın Mıknatıs',  icon:'🧲',  desc:'Kalıcı: Para kazanımın kalıcı olarak +%10 artar',   cost:75,  type:'perm',
+    effect:() => { G.permanentUpgrades['diamond-gold2'] = (G.permanentUpgrades['diamond-gold2']||0)+1; notify('🧲','Altın Mıknatıs!',`+%10 para (x${G.permanentUpgrades['diamond-gold2']})`, 'success'); } },
+  { id:'di-diamond-eye', name:'Elmas Gözü',       icon:'👁️',  desc:'Kalıcı: +%1 elmas düşme şansı (üst üste)',         cost:100, type:'perm',
+    effect:() => { G.permanentUpgrades['diamond-eye'] = (G.permanentUpgrades['diamond-eye']||0)+1; notify('👁️','Elmas Gözü!',`+%1 elmas şansı (x${G.permanentUpgrades['diamond-eye']})`, 'success'); } },
+  { id:'di-prestige',   name:'Prestij Rozeti',   icon:'🎖️',  desc:'Tüm kazanımları kalıcı +%5 artır (3x alınabilir)', cost:300, type:'perm',
+    effect:() => { const cur = G.permanentUpgrades['prestige']||0; if(cur>=3){notify('🎖️','Zaten Maksimum!','Prestij 3/3',''); return;} G.permanentUpgrades['prestige']=cur+1; notify('🎖️','Prestij Rozeti!',`Tüm kazanımlar +%5 (${cur+1}/3)`, 'success'); } },
+  { id:'di-lucky',      name:'Şans Tılsımı',     icon:'🍀',  desc:'Kalıcı: Kritik ve elmas şansı +%1 (üst üste)',     cost:120, type:'perm',
+    effect:() => { G.permanentUpgrades['lucky'] = (G.permanentUpgrades['lucky']||0)+1; notify('🍀','Şans Tılsımı!',`Kritik+Elmas +%1 (x${G.permanentUpgrades['lucky']})`, 'success'); } },
+];
+
+// ============================================================
+// ACHIEVEMENTS
+// ============================================================
+const ACHIEVEMENTS = [
+  { id:'a1', icon:'👆', name:'İlk Adım', desc:'1 kez tıkla', req:()=>G.clicks>=1, reward:{gold:10}, rewardText:'+10 💰' },
+  { id:'a2', icon:'🖱️', name:'Tıklama Ustası', desc:'100 kez tıkla', req:()=>G.clicks>=100, reward:{gold:200}, rewardText:'+200 💰' },
+  { id:'a3', icon:'⚡', name:'Tıklama Makinesi', desc:'1,000 kez tıkla', req:()=>G.clicks>=1000, reward:{gold:1000,xp:500}, rewardText:'+1000💰 +500⚡' },
+  { id:'a4', icon:'🔥', name:'Durdurulamaz', desc:'10,000 kez tıkla', req:()=>G.clicks>=10000, reward:{gold:10000,xp:3000,diamond:5}, rewardText:'+10K💰 +3K⚡ +5💎' },
+  { id:'a5', icon:'💯', name:'100K Tıklama', desc:'100,000 kez tıkla', req:()=>G.clicks>=100000, reward:{gold:100000,xp:20000,diamond:20}, rewardText:'+100K💰 +20K⚡ +20💎' },
+  { id:'a6', icon:'💰', name:'Para Biriktirici', desc:'Toplam 10,000 para kazan', req:()=>G.totalGold>=10000, reward:{xp:500}, rewardText:'+500⚡' },
+  { id:'a7', icon:'🏦', name:'Zengin', desc:'Toplam 100,000 para kazan', req:()=>G.totalGold>=100000, reward:{xp:2000,diamond:3}, rewardText:'+2K⚡ +3💎' },
+  { id:'a8', icon:'👑', name:'Milyoner', desc:'Toplam 1,000,000 para kazan', req:()=>G.totalGold>=1000000, reward:{diamond:15,xp:10000}, rewardText:'+15💎 +10K⚡' },
+  { id:'a9', icon:'💎', name:'Elmas Bulucu', desc:'İlk elmasını kazan', req:()=>G.totalDiamond>=1, reward:{gold:500}, rewardText:'+500💰' },
+  { id:'a10', icon:'💎💎', name:'Elmas Baron', desc:'Toplam 50 elmas kazan', req:()=>G.totalDiamond>=50, reward:{gold:5000,xp:1000}, rewardText:'+5K💰 +1K⚡' },
+  { id:'a11', icon:'🏆', name:'Seviye 5', desc:'Seviye 5\'e ulaş', req:()=>G.level>=5, reward:{gold:2000,diamond:2}, rewardText:'+2K💰 +2💎' },
+  { id:'a12', icon:'⭐', name:'Seviye 10', desc:'Seviye 10\'a ulaş', req:()=>G.level>=10, reward:{gold:10000,diamond:5}, rewardText:'+10K💰 +5💎' },
+  { id:'a13', icon:'🌟', name:'Seviye 20', desc:'Seviye 20\'ye ulaş', req:()=>G.level>=20, reward:{gold:50000,diamond:15}, rewardText:'+50K💰 +15💎' },
+  { id:'a14', icon:'📦', name:'İlk Kutu', desc:'İlk kutunu aç', req:()=>G.casesOpened>=1, reward:{gold:300}, rewardText:'+300💰' },
+  { id:'a15', icon:'🗝️', name:'Kutu Bağımlısı', desc:'50 kutu/kasa aç', req:()=>G.casesOpened>=50, reward:{diamond:10,xp:2000}, rewardText:'+10💎 +2K⚡' },
+  { id:'a16', icon:'🔥', name:'Seri Ustası', desc:'100 seriyi bir kez yap', req:()=>G.streak>=100, reward:{gold:5000,xp:1000}, rewardText:'+5K💰 +1K⚡' },
+  { id:'a17', icon:'🎨', name:'Renk Koleksiyoncusu', desc:'5 farklı renk edin', req:()=>new Set(G.inventory.colors.map(c=>c.id)).size>=5, reward:{diamond:3}, rewardText:'+3💎' },
+  { id:'a18', icon:'🌈', name:'Gökkuşağı Sahibi', desc:'Gökkuşağı rengini kazan', req:()=>G.inventory.colors.some(c=>c.id==='c-rainbow'), reward:{diamond:20,gold:50000}, rewardText:'+20💎 +50K💰' },
+];
+
+function checkAchievements() {
+  let newOnes = 0;
+  ACHIEVEMENTS.forEach(a => {
+    if (!G.achievements[a.id] && !G.achievementsPending[a.id] && a.req()) {
+      G.achievementsPending[a.id] = true;
+      newOnes++;
+      G.pendingAchievements++;
+      notify('🏆', `Başarım Hazır: ${a.name}`, `Başarımlar sekmesinden topla!`, 'achievement');
+    }
+  });
+  if (newOnes > 0) renderAchievements();
+  updateAchBadge();
+}
+
+function collectAchievement(id) {
+  const a = ACHIEVEMENTS.find(x => x.id === id);
+  if (!a || !G.achievementsPending[id] || G.achievements[id]) return;
+  G.achievements[id] = true;
+  delete G.achievementsPending[id];
+  if (a.reward.gold)    { G.gold += a.reward.gold;    G.totalGold += a.reward.gold; }
+  if (a.reward.xp)      { G.xp   += a.reward.xp;      G.totalXp   += a.reward.xp; }
+  if (a.reward.diamond) { G.diamond += a.reward.diamond; G.totalDiamond += a.reward.diamond; }
+  G.pendingAchievements = Math.max(0, G.pendingAchievements - 1);
+  notify('🎁', `${a.name} Toplandı!`, `Ödül: ${a.rewardText}`, 'success');
+  checkLevelUp();
+  renderAchievements();
+  updateAchBadge();
+  updateUI();
+  scheduleSave();
+}
+
+function updateAchBadge() {
+  const badge = document.getElementById('ach-badge');
+  if (G.pendingAchievements > 0) {
+    badge.style.display = 'inline';
+    badge.textContent = G.pendingAchievements;
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
+// ============================================================
+// FORMAT NUMBER
+// ============================================================
+function fmt(n) {
+  n = Math.floor(n);
+  if (n >= 1e9) return (n/1e9).toFixed(2)+'B';
+  if (n >= 1e6) return (n/1e6).toFixed(2)+'M';
+  if (n >= 1e3) return (n/1e3).toFixed(1)+'K';
+  return n.toString();
+}
+function fmtXp(n) {
+  return n.toLocaleString('tr');
+}
+
+// ============================================================
+// BOOST TIMER UI
+// ============================================================
+setInterval(() => {
+  G.boosts = G.boosts.filter(b => b.until > Date.now());
+  renderBoosts();
+}, 1000);
+
+function renderBoosts() {
+  const div = document.getElementById('boost-display');
+  const active = G.boosts.filter(b => b.until > Date.now());
+  if (active.length === 0) { div.innerHTML = ''; return; }
+  div.innerHTML = active.map(b => {
+    const boost = BOOSTS.find(x => x.id === b.id);
+    const sec = Math.ceil((b.until - Date.now()) / 1000);
+    const min = Math.floor(sec/60), s = sec%60;
+    return `<div class="boost-chip">${boost ? boost.icon : '⚡'} ${boost ? boost.name : b.id} — ${min}:${String(s).padStart(2,'0')}</div>`;
+  }).join('');
+}
+
+// ============================================================
+// UI UPDATE
+// ============================================================
+function updateUI() {
+  const gpc = getGoldPerClick();
+  const xpc = getXpPerClick();
+  const dc = getDiamondChance();
+  const curLvlXp = getTotalXpForLevel(G.level);
+  const nxtLvlXp = getTotalXpForLevel(G.level + 1);
+  const pct = ((G.xp - curLvlXp) / (nxtLvlXp - curLvlXp) * 100).toFixed(1);
+
+  // Header
+  document.getElementById('hdr-gold').textContent = fmt(G.gold);
+  document.getElementById('hdr-diamond').textContent = G.diamond;
+  document.getElementById('hdr-xp').textContent = fmt(G.totalXp);
+  document.getElementById('hdr-clicks').textContent = fmt(G.clicks);
+
+  // Level
+  document.getElementById('level-badge').textContent = `SEVİYE ${G.level}`;
+  document.getElementById('xp-text').textContent = `${fmtXp(G.xp - curLvlXp)} / ${fmtXp(nxtLvlXp - curLvlXp)} XP`;
+  document.getElementById('xp-bar').style.width = Math.min(100, pct) + '%';
+
+  // Click stats
+  document.getElementById('cs-gold').textContent = '+'+fmt(gpc);
+  document.getElementById('cs-xp').textContent = '+'+fmt(xpc);
+  document.getElementById('cs-diamond-chance').textContent = '%'+dc;
+
+  // Streak
+  document.getElementById('streak-val').textContent = G.streak;
+  document.getElementById('streak-mult').textContent = getStreakMult();
+
+  // Sidebar stats
+  document.getElementById('stat-level').textContent = G.level;
+  document.getElementById('stat-total-gold').textContent = fmt(G.totalGold);
+  document.getElementById('stat-total-xp').textContent = fmt(G.totalXp);
+  document.getElementById('stat-total-diamond').textContent = G.totalDiamond;
+  document.getElementById('stat-diamond-chance').textContent = '%' + dc;
+  document.getElementById('stat-gold-click').textContent = fmt(gpc);
+  document.getElementById('stat-xp-click').textContent = fmt(xpc);
+  document.getElementById('stat-cases-opened').textContent = G.casesOpened;
+
+  // Active color display
+  updateActiveColorUI();
+}
+
+function updateActiveColorUI() {
+  const c = G.activeColor;
+  const swatch = document.getElementById('active-swatch');
+  const nameEl = document.getElementById('active-color-name');
+  const rarityEl = document.getElementById('active-rarity-badge');
+  const bonusEl = document.getElementById('active-color-bonus');
+  const btn = document.getElementById('click-btn');
+  const aura = document.getElementById('color-aura');
+
+  if (c) {
+    swatch.style.background = c.css;
+    swatch.style.borderColor = getRarityColor(c.rarity);
+    swatch.style.boxShadow = `0 0 20px ${c.glow}`;
+    nameEl.textContent = c.name;
+    rarityEl.style.display = 'inline-block';
+    rarityEl.textContent = getRarityLabel(c.rarity);
+    rarityEl.style.background = `${getRarityColor(c.rarity)}20`;
+    rarityEl.style.color = getRarityColor(c.rarity);
+    bonusEl.innerHTML = `+${Math.round(c.goldBonus*100)}% 💰 &nbsp; +${Math.round(c.xpBonus*100)}% ⚡ &nbsp; +${c.diamondBonus}% 💎`;
+    btn.style.setProperty('--active-color', getRarityColor(c.rarity));
+    btn.style.setProperty('--active-glow', c.glow);
+    btn.classList.add('has-color');
+    aura.style.setProperty('--aura-color', c.glow);
+    // Change emoji based on rarity
+    const emojiMap = { blue:'⚡', purple:'🌀', red:'🔥', yellow:'🌟' };
+    document.getElementById('click-emoji').textContent = emojiMap[c.rarity] || '⚡';
+  } else {
+    swatch.style.background = '';
+    swatch.style.borderColor = '';
+    swatch.style.boxShadow = '';
+    nameEl.textContent = 'Yok';
+    rarityEl.style.display = 'none';
+    bonusEl.textContent = 'Renk kuşanarak bonus kazan!';
+    btn.classList.remove('has-color');
+    document.getElementById('click-emoji').textContent = '⚡';
+  }
+}
+
+// ============================================================
+// TAB SYSTEM
+// ============================================================
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.remove('active'));
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const tabs = ['clicker','market','colors','cases','inventory','achievements'];
+  const idx = tabs.indexOf(tab);
+  if (idx >= 0) document.querySelectorAll('.tab')[idx].classList.add('active');
+  document.getElementById('page-' + tab).classList.add('active');
+
+  if (tab === 'achievements') {
+    G.pendingAchievements = 0;
+    updateAchBadge();
+    renderAchievements();
+  }
+  if (tab === 'market') renderMarket();
+  if (tab === 'colors') renderColorsPage();
+  if (tab === 'inventory') renderInventory();
+}
+
+// ============================================================
+// MARKET
+// ============================================================
+let currentMarketTab = 'boosts';
+function switchMarketTab(t) {
+  currentMarketTab = t;
+  document.querySelectorAll('.market-tab').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.market-tab').forEach((el, i) => {
+    if (['boosts','permanent','diamond-shop'][i] === t) el.classList.add('active');
+  });
+  renderMarket();
+}
+
+function renderMarket() {
+  const div = document.getElementById('market-content');
+  if (currentMarketTab === 'boosts') {
+    div.innerHTML = `<div class="market-grid">${BOOSTS.map(b => {
+      const cost = getBoostCost(b);
+      const can = G.gold >= cost;
+      const active = hasBoost(b.id);
+      return `<div class="market-item ${active ? '' : (can ? 'can-afford' : 'cant-afford')}" onclick="${can && !active ? `buyBoost('${b.id}')` : ''}">
+        <div class="market-item-icon">${b.icon}</div>
+        <div class="market-item-name">${b.name} ${active ? '<span style="color:var(--green);font-size:12px">● AKTİF</span>' : ''}</div>
+        <div class="market-item-desc">${b.desc}<br><span style="color:var(--dim);font-size:11px">Fiyat seviyene göre artar</span></div>
+        <div class="market-item-cost"><span class="cost-gold">💰 ${fmt(cost)}</span><span style="color:var(--dim);font-size:12px;margin-left:6px">${b.label}</span></div>
+      </div>`;
+    }).join('')}</div>`;
+  } else if (currentMarketTab === 'permanent') {
+    div.innerHTML = `<div class="market-grid">${PERMANENT_UPGRADES.map(u => {
+      const lvl = G.permanentUpgrades[u.id] || 0;
+      const maxed = lvl >= u.maxLevel;
+      const cost = maxed ? 0 : u.cost(lvl);
+      const can = !maxed && G.gold >= cost;
+      return `<div class="market-item ${can ? 'can-afford' : (maxed ? '' : 'cant-afford')}" onclick="${can ? `buyPermanent('${u.id}')` : ''}">
+        <div class="market-item-icon">${u.icon}</div>
+        <div class="market-item-name">${u.name} ${maxed ? '<span style="color:var(--gold)">MAX</span>' : `<span style="color:var(--dim);font-size:12px">Lv${lvl}/${u.maxLevel}</span>`}</div>
+        <div class="market-item-desc">${u.desc}</div>
+        <div class="market-item-cost">${maxed ? `<span style="color:var(--dim)">Maksimum Seviye</span>` : `<span class="cost-gold">💰 ${fmt(cost)}</span>`}</div>
+      </div>`;
+    }).join('')}</div>`;
+  } else if (currentMarketTab === 'diamond-shop') {
+    div.innerHTML = `<div class="market-grid">${DIAMOND_ITEMS.map(d => {
+      const can = G.diamond >= d.cost;
+      const permKey = {'di-goldmine':'diamond-goldmine','di-xpboost':'diamond-xp','di-double-xp':'diamond-xp2','di-gold-magnet':'diamond-gold2','di-diamond-eye':'diamond-eye','di-prestige':'prestige','di-lucky':'lucky'}[d.id];
+      const owned = permKey ? (G.permanentUpgrades[permKey]||0) : 0;
+      const prestige = d.id==='di-prestige' && owned>=3;
+      const isClickable = can && !prestige;
+      return `<div class="market-item ${isClickable ? 'can-afford' : 'cant-afford'}" onclick="${isClickable ? `buyDiamondItem('${d.id}')` : ''}">
+        <div class="market-item-icon">${d.icon}</div>
+        <div class="market-item-name">${d.name} ${d.type==='perm' ? `<span style="color:var(--blue);font-size:11px">KALICI${owned>0?' x'+owned:''}</span>` : '<span style="color:var(--gold);font-size:11px">TEK SEFERLİK</span>'}</div>
+        <div class="market-item-desc">${d.desc}</div>
+        <div class="market-item-cost"><span class="cost-diamond">💎 ${prestige?'MAX (3/3)':d.cost}</span></div>
+      </div>`;
+    }).join('')}</div>`;
+  }
+}
+
+function buyBoost(id) {
+  const b = BOOSTS.find(x => x.id === id);
+  if (!b) return;
+  const cost = getBoostCost(b);
+  if (G.gold < cost) return;
+  G.gold -= cost;
+  addBoost(b.id, b.duration);
+  notify('⚡', b.name + ' Aktif!', b.label, 'success');
+  renderMarket();
+  updateUI();
+}
+
+function buyPermanent(id) {
+  const u = PERMANENT_UPGRADES.find(x => x.id === id);
+  if (!u) return;
+  const lvl = G.permanentUpgrades[id] || 0;
+  if (lvl >= u.maxLevel) return;
+  const cost = u.cost(lvl);
+  if (G.gold < cost) return;
+  G.gold -= cost;
+  G.permanentUpgrades[id] = lvl + 1;
+  notify('🔒', u.name + ' Yükseltildi!', `Seviye ${lvl+1}/${u.maxLevel}`, 'success');
+  renderMarket();
+  updateUI();
+}
+
+function buyDiamondItem(id) {
+  const d = DIAMOND_ITEMS.find(x => x.id === id);
+  if (!d || G.diamond < d.cost) return;
+  G.diamond -= d.cost;
+  d.effect();
+  renderMarket();
+  updateUI();
+}
+
+// ============================================================
+// COLORS PAGE
+// ============================================================
+function renderColorsPage() {
+  const div = document.getElementById('colors-content');
+  const order = ['blue','purple','red'];
+  let html = '';
+  order.forEach(rarity => {
+    const rarityColors = COLORS.filter(c => c.rarity === rarity && !c.casesOnly);
+    if (rarityColors.length === 0) return;
+    const labels = { blue:'🔵 Yaygın Nadirlik', purple:'🟣 Nadir Nadirlik', red:'🔴 Destansı Nadirlik' };
+    html += `<div class="section-header">${labels[rarity]}</div>`;
+    html += `<div class="market-grid">`;
+    rarityColors.forEach(c => {
+      const owned = G.inventory.colors.some(x => x.id === c.id);
+      const equipped = G.activeColor && G.activeColor.id === c.id;
+      const canGold = c.goldPrice > 0 && G.gold >= c.goldPrice;
+      const canDiamond = c.diamondPrice > 0 && G.diamond >= c.diamondPrice;
+      html += `<div class="color-item rarity-${rarity}" style="border-color:${owned ? getRarityColor(rarity) : 'var(--border)'};${owned ? `box-shadow:0 0 12px ${c.glow}20` : ''}">
+        <div class="color-item-top">
+          <div class="color-preview" style="background:${c.css};border-color:${getRarityColor(rarity)}"></div>
+          <div>
+            <div class="color-item-name">${c.name} ${owned ? '✓' : ''} ${equipped ? '⚡' : ''}</div>
+            <div class="color-item-rarity">${getRarityLabel(rarity)}</div>
+          </div>
+        </div>
+        <div class="color-bonuses">
+          <span class="bonus-val">+${Math.round(c.goldBonus*100)}%</span> 💰 &nbsp;
+          <span class="bonus-val">+${Math.round(c.xpBonus*100)}%</span> ⚡ &nbsp;
+          <span class="bonus-val">+${c.diamondBonus}%</span> 💎 şansı
+        </div>
+        <div class="color-costs">
+          ${owned ? `<button class="buy-btn buy-btn-gold" onclick="equipColor('${c.id}')">${equipped ? '⚡ Kuşanılıyor' : '⚡ Kuşan'}</button>` : `
+            ${c.goldPrice > 0 ? `<button class="buy-btn buy-btn-gold" ${canGold ? '' : 'disabled'} onclick="buyColor('${c.id}','gold')">💰 ${fmt(c.goldPrice)}</button>` : ''}
+            ${c.diamondPrice > 0 ? `<button class="buy-btn buy-btn-diamond" ${canDiamond ? '' : 'disabled'} onclick="buyColor('${c.id}','diamond')">💎 ${c.diamondPrice}</button>` : ''}
+            ${c.goldPrice === 0 && c.diamondPrice === 0 ? `<span style="color:var(--dim);font-size:12px">Kutu/Kasa'dan kazanılır</span>` : ''}
+          `}
+        </div>
+      </div>`;
+    });
+    html += '</div>';
+  });
+  html += `<div class="section-header">🟡 Efsanevi Nadirlik (Yalnızca Premium Kasa)</div>`;
+  html += `<div class="market-grid">`;
+  COLORS.filter(c => c.rarity === 'yellow').forEach(c => {
+    const owned = G.inventory.colors.some(x => x.id === c.id);
+    const equipped = G.activeColor && G.activeColor.id === c.id;
+    html += `<div class="color-item rarity-yellow" style="border-color:${owned ? 'var(--rarity-yellow)' : 'var(--border)'};${owned ? `box-shadow:0 0 20px rgba(255,215,0,0.3)` : ''}">
+      <div class="color-item-top">
+        <div class="color-preview" style="background:${c.css};border-color:var(--rarity-yellow)"></div>
+        <div>
+          <div class="color-item-name">${c.name} ${owned ? '✓' : '🔒'} ${equipped ? '⚡' : ''}</div>
+          <div class="color-item-rarity">Efsanevi</div>
+        </div>
+      </div>
+      <div class="color-bonuses">
+        <span class="bonus-val">+${Math.round(c.goldBonus*100)}%</span> 💰 &nbsp;
+        <span class="bonus-val">+${Math.round(c.xpBonus*100)}%</span> ⚡ &nbsp;
+        <span class="bonus-val">+${c.diamondBonus}%</span> 💎 şansı
+        <br><span style="color:var(--rarity-yellow);font-size:11px">★ Satılamaz efsanevi renk</span>
+      </div>
+      <div class="color-costs">
+        ${owned ? `<button class="buy-btn buy-btn-gold" style="border-color:rgba(255,215,0,0.4);color:var(--rarity-yellow)" onclick="equipColor('${c.id}')">${equipped ? '⚡ Kuşanılıyor' : '⚡ Kuşan'}</button>` : `<span style="color:var(--dim);font-size:12px">Premium Kasa'dan düşer (5%)</span>`}
+      </div>
+    </div>`;
+  });
+  html += '</div>';
+  div.innerHTML = html;
+}
+
+function buyColor(id, currency) {
+  const c = COLORS.find(x => x.id === id);
+  if (!c) return;
+  if (currency === 'gold') {
+    if (G.gold < c.goldPrice) return;
+    G.gold -= c.goldPrice;
+  } else {
+    if (G.diamond < c.diamondPrice) return;
+    G.diamond -= c.diamondPrice;
+  }
+  G.inventory.colors.push({ ...c });
+  notify('🎨', `${c.name} Kazanıldı!`, getRarityLabel(c.rarity), 'success');
+  renderColorsPage();
+  updateUI();
+  checkAchievements();
+}
+
+function equipColor(id) {
+  const c = G.inventory.colors.find(x => x.id === id) || COLORS.find(x => x.id === id);
+  if (!c) return;
+  if (G.activeColor && G.activeColor.id === id) {
+    G.activeColor = null;
+  } else {
+    G.activeColor = c;
+  }
+  renderColorsPage();
+  renderInventory();
+  updateUI();
+}
+
+// ============================================================
+// CASES / BOX SYSTEM
+// ============================================================
+function buyCase(type) {
+  const qty = parseInt(document.getElementById(type === 'box' ? 'box-qty' : 'crate-qty').value) || 1;
+  const clamped = Math.max(1, Math.min(100, qty));
+  if (type === 'box') {
+    const cost = 2000 * clamped;
+    if (G.gold < cost) { notify('❌','Yetersiz Para',`${fmt(cost)} para gerekiyor`,''); return; }
+    G.gold -= cost;
+    G.inventory.boxes += clamped;
+    notify('📦',`${clamped}x Kutu Alındı!`,'Envanterden açabilirsin','success');
+  } else {
+    const cost = 20 * clamped;
+    if (G.diamond < cost) { notify('❌','Yetersiz Elmas',`${cost} elmas gerekiyor`,''); return; }
+    G.diamond -= cost;
+    G.inventory.crates += clamped;
+    notify('🗝️',`${clamped}x Kasa Alındı!`,'Envanterden açabilirsin','success');
+  }
+  renderInventory();
+  updateUI();
+}
+
+function openFromInventory(type) {
+  if (type === 'box' && G.inventory.boxes <= 0) { notify('❌','Kutu Yok','Önce kutu satın al',''); return; }
+  if (type === 'crate' && G.inventory.crates <= 0) { notify('❌','Kasa Yok','Önce kasa satın al',''); return; }
+  openCase(type);
+}
+
+function rollColor(type) {
+  const rand = Math.random() * 100;
+  let rarity;
+  if (type === 'box') {
+    rarity = rand < 75 ? 'blue' : 'purple';
+  } else {
+    if (rand < 50) rarity = 'blue';
+    else if (rand < 80) rarity = 'purple';
+    else if (rand < 95) rarity = 'red';
+    else rarity = 'yellow';
+  }
+  const pool = COLORS.filter(c => c.rarity === rarity);
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+function openCase(type) {
+  const overlay = document.getElementById('case-overlay');
+  const rollItems = document.getElementById('roll-items');
+  const title = document.getElementById('open-title');
+  const subtitle = document.getElementById('open-subtitle');
+
+  if (type === 'box') {
+    title.textContent = 'KUTU AÇILIYOR';
+    title.style.color = 'var(--gold)';
+    subtitle.textContent = 'Yaygın veya Nadir bir renk yolda...';
+  } else {
+    title.textContent = 'KASA AÇILIYOR';
+    title.style.color = 'var(--diamond)';
+    subtitle.textContent = 'Destansı ve Efsanevi renkler mümkün!';
+  }
+
+  // Generate roll items (25 items, winner at index 18)
+  const items = [];
+  for (let i = 0; i < 25; i++) items.push(rollColor(type));
+  const winner = rollColor(type);
+  items[18] = winner;
+
+  rollItems.innerHTML = items.map(c => `
+    <div class="roll-item" style="background:rgba(${rarityBg(c.rarity)},0.08);border-color:${getRarityColor(c.rarity)}50">
+      <div class="roll-item-color" style="background:${c.css};border-color:${getRarityColor(c.rarity)}80"></div>
+      <div class="roll-item-name" style="color:${getRarityColor(c.rarity)}">${c.name}</div>
+      <div class="roll-item-rarity" style="background:${getRarityColor(c.rarity)}18;color:${getRarityColor(c.rarity)}">${getRarityLabel(c.rarity)}</div>
+    </div>
+  `).join('');
+
+  overlay.classList.add('show');
+  document.getElementById('case-result').classList.remove('show');
+  document.getElementById('roll-track').style.display = 'block';
+
+  // ── rAF-based animation — zero main-thread blocking ──
+  // Gerçek ölçümler: item 108px + gap 5px = 113px adım, padding-left 8px
+  // Index 18'in merkezi: 8 + 18*113 + 54 = 2096px
+  // Marker konumu (track ortası): 330px
+  // Gerekli offset: -(2096 - 330) = -1766px
+  const itemW = 113;
+  const itemHalf = 54;
+  const paddingLeft = 8;
+  const markerPos = 330;
+  const endOffset = -(paddingLeft + 18 * itemW + itemHalf - markerPos); // -1766
+  const duration = 4000; // ms
+  let startTime = null;
+
+  rollItems.style.transition = 'none';
+  rollItems.style.transform = 'translateX(0)';
+
+  // Force reflow before starting animation
+  void rollItems.offsetWidth;
+
+  function easeOut(t) { return 1 - Math.pow(1 - t, 4); }
+
+  function animFrame(ts) {
+    if (!startTime) startTime = ts;
+    const elapsed = ts - startTime;
+    const t = Math.min(1, elapsed / duration);
+    const pos = easeOut(t) * endOffset;
+    rollItems.style.transform = `translateX(${pos}px)`;
+    if (t < 1) {
+      requestAnimationFrame(animFrame);
+    } else {
+      rollItems.style.transform = `translateX(${endOffset}px)`;
+      setTimeout(() => {
+        document.getElementById('roll-track').style.display = 'none';
+        showResult(winner, type);
+      }, 200);
+    }
+  }
+
+  requestAnimationFrame(animFrame);
+
+  // Deduct
+  if (type === 'box') G.inventory.boxes--;
+  else G.inventory.crates--;
+  G.casesOpened++;
+  G.pendingResult = winner;
+  G.openingType = type;
+}
+
+// ── Multi-open dialog (up to 5) ──
+function showMultiOpenDialog(type, qty) {
+  const available = type === 'box' ? G.inventory.boxes : G.inventory.crates;
+  const max = Math.min(5, available);
+  if (max <= 0) return;
+
+  // Build overlay
+  const overlay = document.createElement('div');
+  overlay.style.cssText = 'position:fixed;inset:0;background:rgba(4,8,18,0.96);z-index:29999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;backdrop-filter:blur(8px)';
+
+  const icon = type==='box'?'📦':'🗝️';
+  const title = type==='box'?'KUTU':'KASA';
+  const color = type==='box'?'var(--gold)':'var(--diamond)';
+
+  overlay.innerHTML = `
+    <div style="font-family:Orbitron,sans-serif;font-size:18px;font-weight:900;color:${color};letter-spacing:4px">${icon} ÇOKLU AÇILIŞ</div>
+    <div style="color:var(--dim);font-size:13px;letter-spacing:2px">Kaç ${title} açmak istiyorsun? (Max ${max})</div>
+    <div style="display:flex;gap:10px">
+      ${Array.from({length:max},(_,i)=>i+1).map(n=>`
+        <button onclick="multiOpenConfirm('${type}',${n},this.parentElement.parentElement)" style="width:60px;height:60px;border-radius:10px;background:rgba(255,255,255,0.05);border:1px solid ${color}50;color:${color};font-family:Orbitron,sans-serif;font-size:18px;font-weight:700;cursor:pointer;transition:all 0.15s" onmouseover="this.style.background='rgba(255,255,255,0.12)'" onmouseout="this.style.background='rgba(255,255,255,0.05)'">${n}</button>
+      `).join('')}
+    </div>
+    <button onclick="this.parentElement.remove()" style="margin-top:8px;background:transparent;border:1px solid var(--border);color:var(--dim);border-radius:6px;padding:8px 20px;cursor:pointer;font-family:Rajdhani;font-size:14px">İptal</button>
+  `;
+  document.body.appendChild(overlay);
+}
+
+// Global: çoklu açılış sonuçlarını sakla (onclick'te JSON geçirme hatası önlenir)
+let _multiWinners = [];
+let _multiResOverlay = null;
+
+function multiOpenConfirm(type, qty, overlayEl) {
+  overlayEl.remove();
+  const available = type === 'box' ? G.inventory.boxes : G.inventory.crates;
+  const actual = Math.min(qty, available);
+  if (actual <= 0) return;
+
+  _multiWinners = [];
+  for (let i = 0; i < actual; i++) _multiWinners.push(rollColor(type));
+  if (type === 'box') G.inventory.boxes -= actual;
+  else G.inventory.crates -= actual;
+  G.casesOpened += actual;
+
+  const resOverlay = document.createElement('div');
+  _multiResOverlay = resOverlay;
+  resOverlay.style.cssText = 'position:fixed;inset:0;background:rgba(4,8,18,0.96);z-index:29999;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;backdrop-filter:blur(8px)';
+
+  const icon = type==='box'?'📦':'🗝️';
+  const color = type==='box'?'var(--gold)':'var(--diamond)';
+
+  const cardsHtml = _multiWinners.map((c) => {
+    const rc = getRarityColor(c.rarity);
+    return `<div style="background:rgba(${rarityBg(c.rarity)},0.12);border:1px solid ${rc}50;border-radius:10px;padding:12px;text-align:center;min-width:110px;">
+      <div style="width:50px;height:50px;border-radius:8px;background:${c.css};border:2px solid ${rc};margin:0 auto 6px"></div>
+      <div style="font-size:11px;font-weight:700;color:${rc}">${c.name}</div>
+      <div style="font-size:9px;color:${rc};opacity:0.8">${getRarityLabel(c.rarity)}</div>
+      <div style="font-size:9px;color:var(--dim);margin-top:3px">💰+${Math.round(c.goldBonus*100)}%</div>
+    </div>`;
+  }).join('');
+
+  resOverlay.innerHTML = `
+    <div style="font-family:Orbitron,sans-serif;font-size:16px;font-weight:900;color:${color};letter-spacing:4px">${icon} ${actual} AÇILIŞ SONUCU</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;max-width:640px">${cardsHtml}</div>
+    <div id="multi-btns" style="display:flex;gap:12px;margin-top:8px"></div>
+    <div style="font-size:11px;color:var(--dim)">Efsanevi renkler otomatik envantere eklenir</div>
+  `;
+  document.body.appendChild(resOverlay);
+
+  // Butonları JS ile ekle — HTML attribute içinde JSON yok
+  const btnRow = resOverlay.querySelector('#multi-btns');
+
+  const btnKeep = document.createElement('button');
+  btnKeep.textContent = '🎒 Tümünü Ekle';
+  btnKeep.style.cssText = 'background:var(--blue);color:#fff;border:none;border-radius:8px;padding:10px 24px;cursor:pointer;font-family:Rajdhani;font-weight:700;font-size:15px';
+  btnKeep.addEventListener('click', () => multiKeepAll(_multiWinners.map(w=>w.id), resOverlay));
+  btnRow.appendChild(btnKeep);
+
+  const btnSell = document.createElement('button');
+  btnSell.textContent = '💰 Satılabilenleri Sat';
+  btnSell.style.cssText = 'background:rgba(240,180,41,0.2);color:var(--gold);border:1px solid rgba(240,180,41,0.4);border-radius:8px;padding:10px 24px;cursor:pointer;font-family:Rajdhani;font-weight:700;font-size:15px';
+  btnSell.addEventListener('click', () => multiSellAll(_multiWinners.map(w=>w.id), resOverlay));
+  btnRow.appendChild(btnSell);
+
+  renderInventory();
+  updateUI();
+}
+
+function multiKeepAll(colorIds, overlayEl) {
+  colorIds.forEach(id => {
+    const c = COLORS.find(x => x.id === id);
+    if (c) G.inventory.colors.push({ ...c });
+  });
+  overlayEl.remove();
+  notify('🎒', 'Tümü Eklendi!', `${colorIds.length} renk envantere eklendi`, 'success');
+  renderInventory();
+  checkAchievements();
+  updateUI();
+  scheduleSave();
+}
+
+function multiSellAll(colorIds, overlayEl) {
+  let totalGold = 0;
+  let added = 0;
+  colorIds.forEach(id => {
+    const c = COLORS.find(x => x.id === id);
+    if (!c) return;
+    if (c.rarity === 'yellow') {
+      G.inventory.colors.push({ ...c });
+      added++;
+    } else {
+      totalGold += Math.floor((c.goldPrice || 10000) / 2);
+    }
+  });
+  G.gold += totalGold;
+  G.totalGold += totalGold;
+  overlayEl.remove();
+  notify('💰', 'Satıldı!', `+${fmt(totalGold)}💰${added>0?` • ${added} efsanevi eklendi`:''}`, 'success');
+  renderInventory();
+  updateUI();
+  scheduleSave();
+}
+
+function rarityBg(r) {
+  const map = { blue:'74,158,255', purple:'168,85,247', red:'239,68,68', yellow:'255,215,0' };
+  return map[r] || '100,100,100';
+}
+
+function showResult(color, type) {
+  const result = document.getElementById('case-result');
+  const preview = document.getElementById('result-preview');
+  const glowRing = document.getElementById('result-glow-ring');
+
+  preview.style.background = color.css;
+  preview.style.borderColor = getRarityColor(color.rarity);
+  preview.style.boxShadow = `0 0 50px ${color.glow}, 0 0 80px ${color.glow}`;
+  glowRing.style.setProperty('--result-glow-color', color.glow);
+
+  document.getElementById('result-name').textContent = color.name;
+  document.getElementById('result-name').style.color = getRarityColor(color.rarity);
+  document.getElementById('result-name').style.textShadow = `0 0 20px ${color.glow}`;
+
+  const rb = document.getElementById('result-rarity-badge');
+  rb.textContent = getRarityLabel(color.rarity);
+  rb.style.background = `${getRarityColor(color.rarity)}20`;
+  rb.style.color = getRarityColor(color.rarity);
+  rb.style.border = `1px solid ${getRarityColor(color.rarity)}50`;
+
+  document.getElementById('result-bonuses').innerHTML =
+    `<span>💰 <span class="result-bonus-val">+${Math.round(color.goldBonus*100)}%</span></span>
+     <span>⚡ <span class="result-bonus-val">+${Math.round(color.xpBonus*100)}%</span></span>
+     <span>💎 <span class="result-bonus-val">+${color.diamondBonus}%</span></span>`;
+
+  const sellBtn = document.getElementById('result-sell-btn');
+  if (color.rarity === 'yellow') {
+    sellBtn.style.display = 'none';
+  } else {
+    sellBtn.style.display = 'block';
+    const sellPrice = Math.floor((color.goldPrice || 5000) / 2);
+    sellBtn.textContent = `💰 Sat (+${fmt(sellPrice)})`;
+  }
+
+  // Add subtitle with rarity flavor text
+  const flavors = {
+    blue: 'Yaygın bir renk kazandın.',
+    purple: 'Nadir bir renk kazandın!',
+    red: '✨ Destansı! İnanılmaz bir renk!',
+    yellow: '🌟 EFSANEVİ! Bu renk satılamaz!'
+  };
+  document.getElementById('open-subtitle').textContent = flavors[color.rarity] || '';
+
+  result.classList.add('show');
+}
+
+function keepResult() {
+  if (!G.pendingResult) return;
+  G.inventory.colors.push({ ...G.pendingResult });
+  notify('🎨', `${G.pendingResult.name} Envantere Eklendi!`, getRarityLabel(G.pendingResult.rarity), 'success');
+  closeOverlay();
+  checkAchievements();
+  renderInventory();
+}
+
+function sellResult() {
+  if (!G.pendingResult || G.pendingResult.rarity === 'yellow') return;
+  const sellPrice = Math.floor((G.pendingResult.goldPrice || 5000) / 2);
+  G.gold += sellPrice;
+  G.totalGold += sellPrice;
+  notify('💰', `${G.pendingResult.name} Satıldı!`, `+${fmt(sellPrice)} para`, 'success');
+  closeOverlay();
+  updateUI();
+}
+
+function closeOverlay() {
+  document.getElementById('case-overlay').classList.remove('show');
+  G.pendingResult = null;
+  renderInventory();
+  updateUI();
+}
+
+// ============================================================
+// INVENTORY
+// ============================================================
+const RARITY_ORDER = { yellow: 0, red: 1, purple: 2, blue: 3 };
+
+function getSortedStackedColors() {
+  // Count stacks
+  const counts = {};
+  G.inventory.colors.forEach(c => { counts[c.id] = (counts[c.id]||0) + 1; });
+  // Unique colors (deduplicated)
+  const seen = new Set();
+  const unique = [];
+  G.inventory.colors.forEach(c => {
+    if (!seen.has(c.id)) { seen.add(c.id); unique.push(c); }
+  });
+  // Sort: rarity desc, then goldBonus desc
+  unique.sort((a, b) => {
+    const ro = (RARITY_ORDER[a.rarity]||99) - (RARITY_ORDER[b.rarity]||99);
+    if (ro !== 0) return ro;
+    return (b.goldBonus||0) - (a.goldBonus||0);
+  });
+  return unique.map(c => ({ ...c, count: counts[c.id] }));
+}
+
+function renderInventory() {
+  const colorsDiv = document.getElementById('inv-colors');
+  const casesDiv = document.getElementById('inv-cases');
+
+  const stacked = getSortedStackedColors();
+  if (stacked.length === 0) {
+    colorsDiv.innerHTML = '<div class="empty-state"><span class="icon">🎨</span>Henüz rengin yok. Market\'ten veya kutulardan kazan!</div>';
+  } else {
+    colorsDiv.innerHTML = stacked.map((c, i) => {
+      const equipped = G.activeColor && G.activeColor.id === c.id;
+      const canSell = c.rarity !== 'yellow';
+      const sellPrice = canSell ? Math.floor((c.goldPrice || 10000) / 2) : 0;
+      const countBadge = c.count > 1 ? `<div class="inv-count" style="background:${getRarityColor(c.rarity)};color:#000">${c.count}</div>` : '';
+      return `<div class="inv-item ${equipped ? 'equipped' : ''}">
+        ${countBadge}
+        <div class="inv-color-preview" style="background:${c.css};border-color:${getRarityColor(c.rarity)};box-shadow:${equipped ? `0 0 12px ${c.glow}` : 'none'}"></div>
+        <div class="inv-item-name">${c.name}</div>
+        <div class="inv-rarity-bar" style="background:${getRarityColor(c.rarity)}"></div>
+        <div style="font-size:11px;color:var(--dim);text-align:center;margin-bottom:3px">💰+${Math.round(c.goldBonus*100)}% ⚡+${Math.round(c.xpBonus*100)}%</div>
+        <div class="inv-actions">
+          <button class="inv-btn inv-equip" onclick="equipColorInv('${c.id}')">${equipped ? 'Çıkar' : 'Kuşan'}</button>
+          ${canSell ? `<button class="inv-btn inv-sell" onclick="sellFromInventory('${c.id}')">Sat ${fmt(sellPrice)}💰</button>` : `<button class="inv-btn inv-nosell">✨ Satılamaz</button>`}
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // Cases
+  let casesHtml = '';
+  if (G.inventory.boxes > 0) {
+    casesHtml += `<div class="inv-item">
+      <div class="inv-count">${G.inventory.boxes}</div>
+      <div class="inv-case-icon">📦</div>
+      <div class="inv-case-name">Standart Kutu</div>
+      <div class="inv-actions">
+        <button class="inv-btn inv-open" onclick="openFromInventory('box')">1 Aç</button>
+        <button class="inv-btn inv-open" style="font-size:10px" onclick="openMulti('box')">Çoklu</button>
+      </div>
+    </div>`;
+  }
+  if (G.inventory.crates > 0) {
+    casesHtml += `<div class="inv-item" style="border-color:rgba(103,232,249,0.3)">
+      <div class="inv-count" style="background:var(--diamond)">${G.inventory.crates}</div>
+      <div class="inv-case-icon">🗝️</div>
+      <div class="inv-case-name">Premium Kasa</div>
+      <div class="inv-actions">
+        <button class="inv-btn inv-open" style="background:rgba(103,232,249,0.15);color:var(--diamond);border-color:rgba(103,232,249,0.3)" onclick="openFromInventory('crate')">1 Aç</button>
+        <button class="inv-btn inv-open" style="background:rgba(103,232,249,0.1);color:var(--diamond);border-color:rgba(103,232,249,0.2);font-size:10px" onclick="openMulti('crate')">Çoklu</button>
+      </div>
+    </div>`;
+  }
+  if (!casesHtml) casesHtml = '<div class="empty-state"><span class="icon">📦</span>Kutun yok. Kutular sayfasından satın al!</div>';
+  casesDiv.innerHTML = casesHtml;
+}
+
+function equipColorInv(id) {
+  const c = G.inventory.colors.find(x => x.id === id) || COLORS.find(x => x.id === id);
+  if (!c) return;
+  G.activeColor = (G.activeColor && G.activeColor.id === id) ? null : c;
+  renderColorsPage();
+  renderInventory();
+  updateUI();
+}
+
+function sellFromInventory(colorId) {
+  const idx = G.inventory.colors.findIndex(c => c.id === colorId);
+  if (idx === -1) return;
+  const c = G.inventory.colors[idx];
+  if (!c || c.rarity === 'yellow') return;
+  const price = Math.floor((c.goldPrice || 10000) / 2);
+  G.gold += price;
+  G.totalGold += price;
+  if (G.activeColor && G.activeColor.id === c.id && G.inventory.colors.filter(x=>x.id===c.id).length===1) G.activeColor = null;
+  G.inventory.colors.splice(idx, 1);
+  notify('💰', `${c.name} Satıldı`, `+${fmt(price)} para`, 'success');
+  renderInventory();
+  renderColorsPage();
+  updateUI();
+}
+
+function openMulti(type) {
+  const max = type === 'box' ? G.inventory.boxes : G.inventory.crates;
+  if (max <= 0) return;
+  const qty = Math.min(5, max);
+  // Show multi-open dialog
+  showMultiOpenDialog(type, qty);
+}
+
+// ============================================================
+// ACHIEVEMENTS RENDER
+// ============================================================
+function renderAchievements() {
+  const grid = document.getElementById('ach-grid');
+  grid.innerHTML = ACHIEVEMENTS.map(a => {
+    const claimed = G.achievements[a.id];
+    const pending = G.achievementsPending[a.id];
+    const locked = !claimed && !pending;
+    const clickAchs = {a2:100,a3:1000,a4:10000,a5:100000};
+    let progressHtml = '';
+    if (!claimed && clickAchs[a.id]) {
+      const pct = Math.min(100, G.clicks / clickAchs[a.id] * 100);
+      progressHtml = `<div class="ach-progress"><div class="ach-prog-bar"><div class="ach-prog-fill" style="width:${pct}%"></div></div><div class="ach-prog-text">${fmt(G.clicks)} / ${fmt(clickAchs[a.id])}</div></div>`;
+    }
+    let statusHtml = '';
+    if (claimed) {
+      statusHtml = `<div style="color:var(--dim);font-size:11px;margin-top:4px">✓ Toplandı</div>`;
+    } else if (pending) {
+      statusHtml = `<button onclick="collectAchievement('${a.id}')" style="margin-top:6px;background:linear-gradient(135deg,rgba(240,180,41,0.2),rgba(224,124,0,0.2));border:1px solid rgba(240,180,41,0.5);color:var(--gold);border-radius:6px;padding:5px 14px;cursor:pointer;font-family:Rajdhani;font-weight:700;font-size:13px;width:100%">🎁 Ödülü Topla — ${a.rewardText}</button>`;
+    }
+    return `<div class="achievement ${claimed ? 'unlocked' : (pending ? 'unlocked' : 'locked')}" style="${pending ? 'border-color:rgba(240,180,41,0.6);box-shadow:0 0 12px rgba(240,180,41,0.15)' : ''}">
+      <div class="ach-icon">${a.icon}</div>
+      <div class="ach-info" style="flex:1">
+        <div class="ach-name">${a.name}</div>
+        <div class="ach-desc">${a.desc}</div>
+        <div class="ach-reward" style="${claimed?'color:var(--dim)':''}">Ödül: ${a.rewardText}</div>
+        ${progressHtml}
+        ${statusHtml}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ============================================================
+// NOTIFICATION
+// ============================================================
+let notifTimer = null;
+function notify(icon, title, sub, type) {
+  const el = document.getElementById('notification');
+  document.getElementById('notif-icon').textContent = icon;
+  document.getElementById('notif-title').textContent = title;
+  document.getElementById('notif-sub').textContent = sub;
+  el.className = 'notification show ' + (type || '');
+  if (notifTimer) clearTimeout(notifTimer);
+  notifTimer = setTimeout(() => el.classList.remove('show'), 3500);
+}
+
+// ============================================================
+// SAVE / LOAD SYSTEM
+// ============================================================
+const SAVE_KEY = 'clickrush_save_v1';
+let saveTimeout = null;
+let lastSaveTime = 0;
+
+function getSaveData() {
+  return {
+    gold: G.gold,
+    totalGold: G.totalGold,
+    diamond: G.diamond,
+    totalDiamond: G.totalDiamond,
+    xp: G.xp,
+    totalXp: G.totalXp,
+    level: G.level,
+    clicks: G.clicks,
+    casesOpened: G.casesOpened,
+    activeColorId: G.activeColor ? G.activeColor.id : null,
+    inventory: {
+      colorIds: G.inventory.colors.map(c => c.id),
+      boxes: G.inventory.boxes,
+      crates: G.inventory.crates,
+    },
+    permanentUpgrades: G.permanentUpgrades,
+    achievements: G.achievements,
+    achievementsPending: G.achievementsPending,
+    savedAt: Date.now(),
+  };
+}
+
+function loadSaveData(data) {
+  if (!data) return false;
+  try {
+    G.gold = data.gold || 0;
+    G.totalGold = data.totalGold || 0;
+    G.diamond = data.diamond || 0;
+    G.totalDiamond = data.totalDiamond || 0;
+    G.xp = data.xp || 0;
+    G.totalXp = data.totalXp || 0;
+    G.level = data.level || 1;
+    G.clicks = data.clicks || 0;
+    G.casesOpened = data.casesOpened || 0;
+    G.permanentUpgrades = data.permanentUpgrades || {};
+    G.achievements = data.achievements || {};
+    G.achievementsPending = data.achievementsPending || {};
+    G.pendingAchievements = Object.keys(G.achievementsPending).length;
+    G.inventory.boxes = (data.inventory && data.inventory.boxes) || 0;
+    G.inventory.crates = (data.inventory && data.inventory.crates) || 0;
+    // Restore color inventory
+    if (data.inventory && data.inventory.colorIds) {
+      G.inventory.colors = data.inventory.colorIds
+        .map(id => COLORS.find(c => c.id === id))
+        .filter(Boolean)
+        .map(c => ({ ...c }));
+    }
+    // Restore active color
+    if (data.activeColorId) {
+      G.activeColor = G.inventory.colors.find(c => c.id === data.activeColorId) || null;
+    }
+    return true;
+  } catch (e) {
+    console.warn('Save load failed:', e);
+    return false;
+  }
+}
+
+function saveGame() {
+  try {
+    const data = getSaveData();
+    localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+    lastSaveTime = Date.now();
+    showSaveIndicator(true);
+  } catch (e) {
+    console.warn('Save failed:', e);
+    showSaveIndicator(false);
+  }
+}
+
+function manualSave() {
+  saveGame();
+  notify('💾', 'Oyun Kaydedildi!', 'İlerlemeniz güvende.', 'success');
+}
+
+function showSaveIndicator(success) {
+  const dot = document.getElementById('save-dot');
+  const text = document.getElementById('save-text');
+  if (success) {
+    dot.style.background = 'var(--green)';
+    dot.style.boxShadow = '0 0 6px var(--green)';
+    const d = new Date(lastSaveTime);
+    text.textContent = `Kaydedildi ${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}`;
+    text.style.color = 'var(--green)';
+  } else {
+    dot.style.background = 'var(--red)';
+    text.textContent = 'Kayıt Hatası';
+    text.style.color = 'var(--red)';
+  }
+  setTimeout(() => {
+    dot.style.background = 'var(--dim)';
+    dot.style.boxShadow = 'none';
+    text.style.color = 'var(--dim)';
+  }, 3000);
+}
+
+function confirmReset() {
+  if (confirm('Tüm ilerlemeniz silinecek! Emin misiniz?')) {
+    if (confirm('Bu işlem geri alınamaz. Gerçekten sıfırlamak istiyor musunuz?')) {
+      localStorage.removeItem(SAVE_KEY);
+      location.reload();
+    }
+  }
+}
+
+// Auto-save every 30 seconds
+setInterval(() => {
+  saveGame();
+}, 30000);
+
+// Auto-save on click (debounced — save 5s after last click)
+const _origHandleClick = handleClick;
+// We'll hook into updateUI instead to avoid re-wrapping
+function scheduleSave() {
+  if (saveTimeout) clearTimeout(saveTimeout);
+  saveTimeout = setTimeout(() => saveGame(), 5000);
+}
+
+// ============================================================
+// INIT
+// ============================================================
+(function initGame() {
+  // Try to load save
+  const raw = localStorage.getItem(SAVE_KEY);
+  let loaded = false;
+  if (raw) {
+    try {
+      const data = JSON.parse(raw);
+      loaded = loadSaveData(data);
+    } catch (e) {}
+  }
+
+  renderAchievements();
+  updateUI();
+  checkAchievements();
+
+  if (loaded) {
+    const ago = Math.floor((Date.now() - (JSON.parse(raw).savedAt || 0)) / 60000);
+    const agoText = ago < 1 ? 'az önce' : ago < 60 ? `${ago} dk önce` : `${Math.floor(ago/60)} saat önce`;
+    setTimeout(() => {
+      notify('💾', 'Kayıt Yüklendi!', `Son kayıt: ${agoText} • Seviye ${G.level}`, 'success');
+    }, 500);
+    showSaveIndicator(true);
+  } else {
+    const dot = document.getElementById('save-dot');
+    const text = document.getElementById('save-text');
+    dot.style.background = 'var(--blue)';
+    text.textContent = 'Yeni Oyun';
+    text.style.color = 'var(--blue)';
+    setTimeout(() => {
+      dot.style.background = 'var(--dim)';
+      text.style.color = 'var(--dim)';
+      text.textContent = 'Otomatik Kayıt';
+    }, 3000);
+  }
+
+  console.log('ClickRush loaded!');
+})();
+
+
+// ============================================================
+// BAŞLANGIÇ EKRANI
+// ============================================================
+(function buildSplash() {
+  const css = document.createElement('style');
+  css.textContent = `
+    #splash {
+      position: fixed; inset: 0; z-index: 99999;
+      background: radial-gradient(ellipse at center, #0a1628 0%, #050d1a 60%, #020810 100%);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      gap: 0;
+      font-family: 'Orbitron', sans-serif;
+    }
+    #splash.hidden { animation: splashOut 0.6s forwards; pointer-events: none; }
+    @keyframes splashOut {
+      to { opacity: 0; transform: scale(1.04); }
+    }
+    .splash-logo-wrap {
+      position: relative;
+      width: 140px; height: 140px;
+      margin-bottom: 20px;
+      animation: splashPulse 2.5s ease-in-out infinite;
+    }
+    @keyframes splashPulse {
+      0%,100% { filter: drop-shadow(0 0 18px #4a9eff88); }
+      50%      { filter: drop-shadow(0 0 38px #4a9effcc); }
+    }
+    .splash-logo-wrap svg { width: 100%; height: 100%; }
+    .splash-title {
+      font-size: clamp(2rem, 8vw, 3.2rem);
+      font-weight: 900;
+      letter-spacing: 6px;
+      background: linear-gradient(135deg, #4a9eff 0%, #a78bfa 50%, #60a5fa 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+    .splash-sub {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 13px;
+      letter-spacing: 4px;
+      color: #4a6080;
+      text-transform: uppercase;
+      margin-bottom: 52px;
+    }
+    #splash-btn {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      padding: 16px 52px;
+      background: transparent;
+      border: 2px solid #4ade80;
+      color: #4ade80;
+      border-radius: 50px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: color 0.2s, box-shadow 0.2s;
+      box-shadow: 0 0 20px #4ade8044, inset 0 0 20px transparent;
+      animation: btnGlow 2s ease-in-out infinite;
+    }
+    @keyframes btnGlow {
+      0%,100% { box-shadow: 0 0 16px #4ade8044; }
+      50%      { box-shadow: 0 0 32px #4ade8088, 0 0 60px #4ade8033; }
+    }
+    #splash-btn::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: #4ade80;
+      transform: scaleX(0); transform-origin: left;
+      transition: transform 0.25s ease;
+      z-index: -1;
+    }
+    #splash-btn:hover { color: #030d08; }
+    #splash-btn:hover::before { transform: scaleX(1); }
+    #splash-btn:active { transform: scale(0.97); }
+    .splash-version {
+      position: absolute; bottom: 22px;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 11px; letter-spacing: 2px;
+      color: #1e2d42;
+      text-transform: uppercase;
+    }
+    .splash-particles {
+      position: absolute; inset: 0;
+      pointer-events: none; overflow: hidden;
+    }
+    .sp { position: absolute; border-radius: 50%;
+          animation: spFloat linear infinite; opacity: 0; }
+    @keyframes spFloat {
+      0%   { transform: translateY(0) scale(1); opacity: 0; }
+      10%  { opacity: 1; }
+      90%  { opacity: 0.6; }
+      100% { transform: translateY(-100vh) scale(0.3); opacity: 0; }
+    }
+  `;
+  document.head.appendChild(css);
+
+  // Particle builder
+  function makeParticles() {
+    const wrap = document.createElement('div');
+    wrap.className = 'splash-particles';
+    const colors = ['#4a9eff','#a78bfa','#4ade80','#60a5fa','#818cf8'];
+    for (let i = 0; i < 28; i++) {
+      const p = document.createElement('div');
+      p.className = 'sp';
+      const sz = 2 + Math.random() * 4;
+      p.style.cssText = `
+        width:${sz}px; height:${sz}px;
+        left:${Math.random()*100}%;
+        bottom:${Math.random()*-10}%;
+        background:${colors[i%colors.length]};
+        animation-duration:${5+Math.random()*8}s;
+        animation-delay:${Math.random()*6}s;
+        box-shadow: 0 0 6px ${colors[i%colors.length]};
+      `;
+      wrap.appendChild(p);
+    }
+    return wrap;
+  }
+
+  const splash = document.createElement('div');
+  splash.id = 'splash';
+  splash.innerHTML = `
+    <div class="splash-particles"></div>
+    <div class="splash-logo-wrap">
+      <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="50" cy="50" r="46" stroke="#4a9eff" stroke-width="2" stroke-opacity="0.3"/>
+        <circle cx="50" cy="50" r="38" stroke="#a78bfa" stroke-width="1.5" stroke-opacity="0.2"/>
+        <!-- Lightning bolt -->
+        <path d="M56 12 L32 52 L48 52 L44 88 L68 48 L52 48 Z"
+          fill="url(#lgr)" filter="url(#glow)"/>
+        <defs>
+          <linearGradient id="lgr" x1="32" y1="12" x2="68" y2="88" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#60a5fa"/>
+            <stop offset="50%" stop-color="#a78bfa"/>
+            <stop offset="100%" stop-color="#4ade80"/>
+          </linearGradient>
+          <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="3" result="blur"/>
+            <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+      </svg>
+    </div>
+    <div class="splash-title">ClickRush</div>
+    <div class="splash-sub">Tıkla &nbsp;·&nbsp; Kazan &nbsp;·&nbsp; Yüksel</div>
+    <button id="splash-btn">▶ &nbsp; OYUNA BAŞLA</button>
+    <div class="splash-version">v1.2.1 &nbsp;·&nbsp; ClickRush</div>
+  `;
+  // Replace auto-created particles div with real one
+  splash.querySelector('.splash-particles').replaceWith(makeParticles());
+  document.body.appendChild(splash);
+
+  document.getElementById('splash-btn').addEventListener('click', function() {
+    splash.classList.add('hidden');
+    setTimeout(() => splash.remove(), 650);
+  });
+})();
+
+// ============================================================
+// DEV CONSOLE  —  Tilde/backtick (`) veya F2 ile aç
+// Türkçe klavyede ESC'nin altındaki tuş = keyCode 192 / key `"` veya `é` veya `` ` ``
+// Hepsini yakalıyoruz: keyCode 192, key `\``, `"`, `é`, `²`, `~`
+// ============================================================
+(function buildDevConsole() {
+  const css = document.createElement('style');
+  css.textContent = `
+    #cr-bd {
+      display:none; position:fixed; inset:0; z-index:19998;
+      background:rgba(0,0,0,.6); backdrop-filter:blur(4px);
+    }
+    #cr-bd.on { display:block; }
+    #cr-con {
+      display:none; position:fixed;
+      top:50%; left:50%;
+      transform:translate(-50%,-54%) scale(.93);
+      opacity:0;
+      z-index:19999;
+      width:min(520px,93vw);
+      background:#04080f;
+      border:1px solid #22c55e55;
+      border-radius:14px;
+      box-shadow:0 0 80px rgba(34,197,94,.14), 0 0 180px rgba(34,197,94,.05);
+      font-family:'Courier New',monospace;
+      overflow:hidden;
+      transition:opacity .18s ease, transform .18s ease;
+    }
+    #cr-con.on  { display:flex; flex-direction:column; }
+    #cr-con.vis { opacity:1; transform:translate(-50%,-50%) scale(1); }
+    .cr-hdr {
+      display:flex; align-items:center; gap:8px;
+      padding:10px 16px; background:#060d06;
+      border-bottom:1px solid #22c55e18;
+    }
+    .cr-dot { width:10px; height:10px; border-radius:50%; }
+    .cr-ttl {
+      font-size:11px; font-weight:700; letter-spacing:3px;
+      color:#22c55e; flex:1; text-transform:uppercase;
+    }
+    .cr-xbtn {
+      background:none; border:none; color:#4a6070;
+      font-size:17px; cursor:pointer; line-height:1; padding:0 2px;
+    }
+    .cr-xbtn:hover { color:#ef4444; }
+    .cr-log {
+      height:200px; overflow-y:auto;
+      padding:10px 16px;
+      display:flex; flex-direction:column; gap:2px;
+    }
+    .cr-log::-webkit-scrollbar { width:4px; }
+    .cr-log::-webkit-scrollbar-thumb { background:#1e2d42; border-radius:2px; }
+    .cr-line { font-size:12px; line-height:1.55; display:flex; gap:8px; }
+    .cr-ts  { color:#1e3040; flex-shrink:0; }
+    .cr-msg { flex:1; }
+    .cr-line.ok  .cr-msg { color:#22c55e; }
+    .cr-line.err .cr-msg { color:#ef4444; }
+    .cr-line.inf .cr-msg { color:#5ba3e0; }
+    .cr-line.sys .cr-msg { color:#2e4458; }
+    .cr-ir {
+      display:flex; align-items:center;
+      padding:10px 16px;
+      border-top:1px solid #22c55e18;
+      background:#040b04;
+    }
+    .cr-prompt { color:#22c55e; font-size:13px; margin-right:8px; user-select:none; }
+    .cr-input  {
+      flex:1; background:transparent; border:none; outline:none;
+      color:#c8d8e8; font-family:'Courier New',monospace;
+      font-size:13px; caret-color:#22c55e;
+    }
+    .cr-input::placeholder { color:#1e3040; }
+    .cr-hint {
+      padding:5px 16px 10px;
+      font-size:10px; color:#1e3040;
+      background:#040b04; letter-spacing:.5px;
+    }
+  `;
+  document.head.appendChild(css);
+
+  // Backdrop
+  const bd = document.createElement('div');
+  bd.id = 'cr-bd';
+  bd.addEventListener('click', close);
+  document.body.appendChild(bd);
+
+  // Console panel
+  const con = document.createElement('div');
+  con.id = 'cr-con';
+  con.innerHTML = `
+    <div class="cr-hdr">
+      <div class="cr-dot" style="background:#ef4444"></div>
+      <div class="cr-dot" style="background:#f0b429"></div>
+      <div class="cr-dot" style="background:#22c55e"></div>
+      <div class="cr-ttl">ClickRush Dev Console</div>
+      <button class="cr-xbtn" id="cr-close">✕</button>
+    </div>
+    <div class="cr-log" id="cr-log"></div>
+    <div class="cr-ir">
+      <span class="cr-prompt">cr &gt;</span>
+      <input class="cr-input" id="cr-input"
+        placeholder="komut girin…" autocomplete="off" autocorrect="off" spellcheck="false">
+    </div>
+    <div class="cr-hint">\` veya F2 → aç/kapat &nbsp;|&nbsp; ESC → kapat &nbsp;|&nbsp; ↑↓ geçmiş</div>
+  `;
+  document.body.appendChild(con);
+  document.getElementById('cr-close').addEventListener('click', close);
+
+  // ── State ──
+  let isOpen = false;
+  let history = [];
+  let histIdx = -1;
+  let logReady = false;
+
+  function ts() {
+    return new Date().toLocaleTimeString('tr', {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  }
+
+  function log(msg, type) {
+    const el = document.getElementById('cr-log');
+    if (!el) return;
+    const d = document.createElement('div');
+    d.className = 'cr-line ' + (type||'inf');
+    d.innerHTML = `<span class="cr-ts">[${ts()}]</span><span class="cr-msg">${msg}</span>`;
+    el.appendChild(d);
+    el.scrollTop = el.scrollHeight;
+  }
+
+  function open() {
+    if (isOpen) return;
+    isOpen = true;
+    bd.classList.add('on');
+    con.classList.add('on');
+    requestAnimationFrame(() => requestAnimationFrame(() => con.classList.add('vis')));
+    if (!logReady) {
+      logReady = true;
+      log('ClickRush Dev Console hazır.', 'sys');
+    }
+    setTimeout(() => {
+      const inp = document.getElementById('cr-input');
+      if (inp) { inp.value = ''; inp.focus(); }
+    }, 60);
+  }
+
+  function close() {
+    if (!isOpen) return;
+    isOpen = false;
+    con.classList.remove('vis');
+    bd.classList.remove('on');
+    setTimeout(() => con.classList.remove('on'), 200);
+  }
+
+  // ── Commands ──
+  const CMDS = {
+    cr_money1() {
+      G.gold += 1_000_000_000;
+      G.totalGold += 1_000_000_000;
+      updateUI(); scheduleSave();
+      return '💰 +1.000.000.000 para verildi.';
+    },
+    cr_xp500() {
+      const need = getTotalXpForLevel(500);
+      if (G.xp < need) G.xp = need;
+      if (G.totalXp < need) G.totalXp = need;
+      checkLevelUp(); updateUI(); scheduleSave();
+      return `⚡ Seviye 500 yapıldı. (Şu an: ${G.level})`;
+    },
+    cr_diamond1() {
+      G.diamond += 10_000;
+      G.totalDiamond += 10_000;
+      updateUI(); scheduleSave();
+      return '💎 +10.000 elmas verildi.';
+    },
+    cr_shop0() {
+      PERMANENT_UPGRADES.forEach(u => G.permanentUpgrades[u.id] = u.maxLevel);
+      const km = {
+        'di-goldmine':'diamond-goldmine','di-xpboost':'diamond-xp',
+        'di-double-xp':'diamond-xp2','di-gold-magnet':'diamond-gold2',
+        'di-diamond-eye':'diamond-eye','di-prestige':'prestige','di-lucky':'lucky'
+      };
+      DIAMOND_ITEMS.forEach(d => {
+        if (d.type === 'perm') {
+          const k = km[d.id];
+          if (k) G.permanentUpgrades[k] = (G.permanentUpgrades[k]||0) + 5;
+        }
+      });
+      updateUI(); renderMarket(); scheduleSave();
+      return '🛒 Tüm yükseltmeler MAX yapıldı.';
+    },
+    cr_case50() {
+      G.inventory.crates += 50;
+      renderInventory(); updateUI(); scheduleSave();
+      return '🗝️ +50 Premium Kasa eklendi.';
+    },
+    'cr_reset.all'() {
+      localStorage.removeItem(SAVE_KEY);
+      location.reload();
+    },
+  };
+
+  function run(raw) {
+    const cmd = raw.trim().toLowerCase();
+    if (CMDS[cmd]) {
+      try {
+        const msg = CMDS[cmd]();
+        log(msg, 'ok');
+        checkAchievements(); checkLevelUp(); updateUI();
+      } catch(e) { log('Hata: ' + e.message, 'err'); }
+    } else {
+      log(`Bilinmeyen komut: "${raw}"`, 'err');
+    }
+  }
+
+  // ── Keyboard ──
+  // Türkçe klavyede ESC'nin altındaki tuş:
+  //   keyCode = 192  (US layout'ta backtick ile aynı physical key)
+  //   key değerleri: `"`, `é`, `` ` ``, `~` (layout'a göre değişir)
+  // Ek olarak F2 de çalışır.
+  document.addEventListener('keydown', function(e) {
+    const tag = (document.activeElement || {}).tagName || '';
+    const inInput = (tag === 'INPUT' || tag === 'TEXTAREA');
+
+    // Açma tuşu: keyCode 192 (Türkçe/İngilizce klavyede ESC altındaki tuş) veya F2
+    const isOpenKey = e.keyCode === 192 || e.key === 'F2' || e.key === '`' || e.key === '"' || e.key === 'é' || e.key === '²' || e.key === '~';
+
+    if (!isOpen && isOpenKey && !inInput) {
+      e.preventDefault();
+      open();
+      return;
+    }
+    if (isOpen && e.key === 'Escape') {
+      e.preventDefault();
+      close();
+      return;
+    }
+    if (!isOpen) return;
+
+    const inp = document.getElementById('cr-input');
+    if (!inp || document.activeElement !== inp) return;
+
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      const raw = inp.value.trim();
+      if (!raw) return;
+      log('> ' + raw, 'inf');
+      history.unshift(raw);
+      histIdx = -1;
+      inp.value = '';
+      run(raw);
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (histIdx < history.length - 1) inp.value = history[++histIdx] || '';
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (histIdx > 0) inp.value = history[--histIdx] || '';
+      else { histIdx = -1; inp.value = ''; }
+    }
+  }, true); // capture: true — diğer listener'lardan önce çalışır
+
+})();
+</script>
+</body>
+</html>
